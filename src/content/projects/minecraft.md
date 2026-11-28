@@ -4,6 +4,8 @@ title: "Minecraft SMP"
 tagline: "A Fabric vanilla+ server for friends, with live status from the homelab."
 status: live
 year: 2026
+url: https://eduardenache.ro/map/
+cta: { label: "Open the live map" }
 live: minecraft
 numbers:
   - { value: 6, suffix: " h", label: "between world backups" }

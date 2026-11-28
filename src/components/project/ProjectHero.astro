@@ -7,6 +7,8 @@ const { slug, data, total } = Astro.props;
 const n = String(data.order).padStart(2, '0');
 const art = artFor(slug);
 const long = longest(data.title) > 8;
+const u = data.url ? new URL(data.url) : null;
+const label = u ? u.host + u.pathname.replace(/\/$/, '') : '';
 ---
 <header class="p-hero wrap">
   <p class="mono crumbs"><a class="back" href="/#work">All projects</a><span>{n} / {String(total).padStart(2, '0')}</span></p>
@@ -16,8 +18,11 @@ const long = longest(data.title) > 8;
       <p class="tagline">{data.tagline}</p>
       <p class="mono meta">
         <span>{data.status}</span><span>{data.year}</span>
-        {data.url && <a href={data.url} rel="noopener">{new URL(data.url).host}</a>}
+        {data.url && !data.cta && <a href={data.url} rel="noopener">{label}</a>}
       </p>
+      {data.url && data.cta && (
+        <p class="cta"><a class="btn btn-primary" href={data.url} rel="noopener">{data.cta.label}</a>{data.cta.note && <span class="mono">{data.cta.note}</span>}</p>
+      )}
     </div>
     <figure class="p-frame">
       <span class="in">

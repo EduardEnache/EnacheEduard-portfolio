@@ -4,6 +4,7 @@ title: "Copenhagen Pass Maximizer"
 tagline: "A trip planner that works out which city card pays off."
 status: retired
 year: 2026
+url: https://github.com/EduardEnache/copenhagen-pass-maximizer
 live: copenhagen-pass-maximizer
 numbers:
   - { value: 73, label: "automated tests" }
