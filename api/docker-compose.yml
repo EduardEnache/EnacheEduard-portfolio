@@ -56,6 +56,7 @@ services:
     networks:
       web: { ipv4_address: "${WEB_IP}" }
       oneway: {} # reverse-proxies /oneway/ to the ONE·WAY container
+      minecraft: {} # and /map/ to BlueMap in the minecraft container
 
   # Cloudflare Tunnel: eduardenache.ro + www -> http://web:8080 (hostnames are set in the Cloudflare Zero Trust dashboard).
   # Outbound-only, no ports. Fixed address so nginx trusts CF-Connecting-IP from this peer only.
