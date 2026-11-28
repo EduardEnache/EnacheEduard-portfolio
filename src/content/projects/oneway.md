@@ -4,6 +4,8 @@ title: "ONE·WAY"
 tagline: "An Instagram follow-graph analyzer that runs entirely in your browser."
 status: live
 year: 2026
+url: https://eduardenache.ro/oneway/
+cta: { label: "Open ONE·WAY", note: "Runs in your browser; nothing is uploaded." }
 live: oneway
 numbers:
   - { value: 0, label: "network requests during analysis" }
