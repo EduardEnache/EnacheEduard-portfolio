@@ -55,6 +55,7 @@ services:
       start_period: 5s
     networks:
       web: { ipv4_address: "${WEB_IP}" }
+      oneway: {} # reverse-proxies /oneway/ to the ONE·WAY container
 
   # Cloudflare Tunnel: eduardenache.ro + www -> http://web:8080 (hostnames are set in the Cloudflare Zero Trust dashboard).
   # Outbound-only, no ports. Fixed address so nginx trusts CF-Connecting-IP from this peer only.
@@ -82,3 +83,4 @@ networks:
   prom: { external: true, name: "${NET_PROMETHEUS}" }
   casata: { external: true, name: "${NET_CASATA}" }
   minecraft: { external: true, name: "${NET_MINECRAFT}" }
+  oneway: { external: true, name: oneway_default }
