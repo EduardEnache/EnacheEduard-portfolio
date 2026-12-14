@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 
@@ -98,4 +99,25 @@ export async function monitoring(cfg) {
   const [targets, up, series] = await Promise.all(['count(up)', 'count(up==1)', 'prometheus_tsdb_head_series'].map((q) => orNull(scalar(cfg, q))));
   if (targets == null) throw new Error('upstream');
   return { targets: num(targets), targets_up: num(up) ?? 0, series: num(series) };
+}
+
+// Backup facts: aneic-2's datastore fullness and liveness from Prometheus, the newest backup's age from a small JSON file the host writes.
+// The file is only trusted while fresh (written within 30 min) and holding a newest backup; otherwise backup_age_h is null.
+const FILE_MAX_AGE_MS = 30 * 60_000;
+async function backupAge(cfg) {
+  const j = JSON.parse(await readFile(cfg.backupFile, 'utf8'));
+  const t = typeof j?.updated === 'number' ? j.updated * 1000 : Date.parse(j?.updated); // unix seconds (an ISO string also works)
+  const fresh = Date.now() - t < FILE_MAX_AGE_MS;
+  return fresh && j.newest ? num(j.backup_age_h, 1) : null;
+}
+export async function backup(cfg) {
+  const fs = 'job="aneic-2",device="rpool/pbs"';
+  const [pct, up, age] = await Promise.all([
+    orNull(scalar(cfg, `100*(1-node_filesystem_avail_bytes{${fs}}/node_filesystem_size_bytes{${fs}})`)),
+    orNull(scalar(cfg, 'up{job="aneic-2"}')),
+    cfg.backupFile ? orNull(backupAge(cfg)) : null,
+  ]);
+  const out = { datastore_pct: num(pct), node_up: Number.isFinite(up) ? up === 1 : null, backup_age_h: age };
+  if (Object.values(out).every((v) => v == null)) throw new Error('upstream');
+  return out;
 }

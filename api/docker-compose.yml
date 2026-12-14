@@ -16,6 +16,7 @@ services:
       - ${HOME}/archive/faelles-trip-photos/.git:/repos/faelles:ro
       - ${HOME}/archive/copenhagen-pass-maximizer/.git:/repos/copenhagen:ro
       - ${HOME}/archive/bucharest-bitesnvibes.git:/repos/bucuresti:ro
+      - ${HOME}/.local/state/portfolio-public:/data/public:ro # a directory, so it exists before the file does
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

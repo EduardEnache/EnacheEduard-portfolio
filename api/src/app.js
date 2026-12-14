@@ -4,7 +4,7 @@ import * as src from './sources.js';
 const TTL = 45_000, LIMIT = 60, WINDOW = 60_000;
 export const REPO_SLUGS = ['oneway', 'faelles', 'copenhagen-pass-maximizer', 'bucuresti-bites-vibes'];
 const ENDPOINTS = {
-  health: src.health, anuntulcasei: src.anuntulcasei, minecraft: src.minecraft, monitoring: src.monitoring,
+  health: src.health, anuntulcasei: src.anuntulcasei, minecraft: src.minecraft, monitoring: src.monitoring, backup: src.backup,
   ...Object.fromEntries(REPO_SLUGS.map((s) => [s, src.repo(s)])),
 };
 

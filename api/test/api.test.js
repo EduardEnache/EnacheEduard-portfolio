@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../src/app.js';
@@ -65,6 +65,25 @@ test('repo facts: only counts, a date and a state word; unknown names are 404', 
   const all = await (await fetch(`${s.url}/v1/all`)).text();
   assert.ok(!/SECRET|secret@|\/tmp\//i.test(all));
   s.close();
+});
+
+test('backup: fixed keys, age only from a fresh file with a newest backup', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bk-'));
+  const file = join(dir, 'b.json');
+  const age = async (j) => {
+    if (j) writeFileSync(file, JSON.stringify(j));
+    const s = await start({ backupFile: file });
+    const b = await (await fetch(`${s.url}/v1/backup`)).json();
+    s.close();
+    return b;
+  };
+  let b = await age(null); // file missing
+  assert.deepEqual(Object.keys(b).sort(), ['backup_age_h', 'datastore_pct', 'node_up', 'stale', 'updated_at']);
+  assert.equal(b.backup_age_h, null);
+  assert.equal(b.datastore_pct, 7);
+  assert.equal((await age({ backup_age_h: 3.14, newest: 1, updated: Math.floor(Date.now() / 1000) })).backup_age_h, 3.1);
+  assert.equal((await age({ backup_age_h: 3, newest: null, updated: Math.floor(Date.now() / 1000) })).backup_age_h, null);
+  assert.equal((await age({ backup_age_h: 3, newest: 1, updated: Math.floor(Date.now() / 1000) - 31 * 60 })).backup_age_h, null);
 });
 
 test('stale fallback, never leaks upstream error, 503 when nothing cached', async () => {
