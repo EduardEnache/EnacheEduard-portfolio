@@ -59,6 +59,16 @@ const emblems: Record<string, string> = {
   'grafana-observability': frame(
     shape('M20 20h60v44H20Z', c.sea) + shape('M24 24h52v26H24Z', c.deep),
     line(26, 56, 74, 56, c.taupeL) + line(30, 60, 42, 60, c.taupeL) + poly('28,46 38,40 46,43 58,32 66,34 73,27', c.gold) + `<path d="M20 20h60v44H20Z" stroke="${c.paper}"/>`),
+  // mini PC (isometric box) and an open laptop either side of the horizon cable; a dashed arc is the nightly backup
+  'homelab-hardware': (() => {
+    const pc = cube(30, 64, 11, [c.taupeL, c.dusk, c.sea], '', true);
+    return frame(
+      pc.ghost + pc.fill + dot(24, 52, 1.5, c.gold) +
+        shape('M58 58L72 52L72 30L58 36Z', c.dusk) + shape('M60.5 55L70 51L70 34L60.5 38Z', c.deep) +
+        shape('M58 58L72 64L86 58L72 52Z', c.taupeL) + shape('M58 58L72 64V67L58 61Z', c.dusk) + shape('M72 64L86 58V61L72 67Z', c.sea) +
+        `<path d="M32 36Q52 10 69 23" fill="none" stroke="${c.paper}" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 2.6"/>`,
+      pc.edge + poly('58,58 72,64 86,58') + poly('58,36 72,30 72,52') + poly('64,44 68,43', c.gold));
+  })(),
   // terraced landscape of isometric blocks on the horizon: a tree, a stepped pair, a torch, mirrored in the water
   minecraft: (() => {
     const dirt = [c.taupeL, c.dusk, c.sea], g = c.taupe, a = cube(26, 64, 12, dirt, g, true), b = cube(50, 64, 12, dirt, '', true), b2 = cube(50, 52, 12, dirt, g), d = cube(74, 64, 12, dirt, g, true);
@@ -70,7 +80,7 @@ const emblems: Record<string, string> = {
   })(),
 };
 export interface Art { theme: 'water' | 'sky' | 'taupe' | 'ink'; svg: string }
-const themes: Record<string, Art['theme']> = { anuntulcasei: 'ink', homelab: 'water', oneway: 'sky', faelles: 'taupe', 'copenhagen-pass-maximizer': 'water', 'bucuresti-bites-vibes': 'taupe', 'grafana-observability': 'sky', minecraft: 'ink' };
+const themes: Record<string, Art['theme']> = { anuntulcasei: 'ink', homelab: 'water', 'homelab-hardware': 'taupe', oneway: 'sky', faelles: 'taupe', 'copenhagen-pass-maximizer': 'water', 'bucuresti-bites-vibes': 'taupe', 'grafana-observability': 'sky', minecraft: 'ink' };
 export const artFor = (slug: string): Art => ({ theme: themes[slug] ?? 'ink', svg: emblems[slug] ?? emblems.minecraft });
 /** Strokes draw themselves: every shape gets pathLength 1 so one dash rule fits all. */
 export const drawable = (svg: string) => svg.replace(/<(rect|line|polyline|path|circle)/g, '<$1 pathLength="1"');

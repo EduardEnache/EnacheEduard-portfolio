@@ -1,0 +1,147 @@
+---
+/**
+ * Homelab hardware scene. Static baseline is complete without JS: the 3D stage in overview pose (CSS only) and a panel
+ * listing every device and layer. The motion script (scripts/scenes/infra.ts) only adds the `.is-armed` class on the
+ * section, state classes and tweens. Hooks it can rely on:
+ *
+ *  section[data-scene=infra].p-infra      `.is-armed` = JS owns (not `.armed`: .proj.armed is the project scene's) the panel (one device and layer shown, steppers visible)
+ *  .stage[data-infra-stage]               camera host (perspective, clip). Optional `data-focus=<device id>`, `data-flow=<flow id>`
+ *  .world[data-infra-world]               the camera: CSS vars --yaw --pitch --z --cx --cy (tween these; labels counter-rotate from them)
+ *  .floor / .horizon                      water floor with grid / gold front edge (the dither intro masks .floor)
+ *  svg.cables > path.cable                one per link: [data-link=<id>] [data-kind=wan|lan|usbc], pathLength=1; `.is-active` on the active flow
+ *  svg.cables > path.exit-line            outbound dashed arcs to the internet rail, [data-exit]; .exit-label[data-exit] are their DOM labels (on .net-rail)
+ *  p.cap[data-cap]                        flow caption overlay on the stage (script fills it)
+ *  button[data-overview]                  hidden until a device is focused
+ *  .device[data-device=<id>][data-kind]   --x --y --w --d --h in floor units; vars --rise (0 grounded .. 1 buried, for the rise-in) and --dim (face opacity)
+ *     .face.face-top|face-front|face-side [data-face]   `.is-focus` on the device outlines the top face in gold
+ *     .tag                                billboard label
+ *     .monitor (aneic) / .lid (aneic-2)   upright planes
+ *     .plate[data-layer=<layer id>][data-index=i]   one per layer, nodes only; var --lift 0..1 raises them (34 units per index), --ch 0..1 lifts the chosen one 40 further
+ *        .pip                             one per container (svc), snapshot slab (pbs) or bar (data); rows are .pip-group
+ *     .pl-tag.pl-name[data-index] / .pl-row-tag[data-index][--k]   billboard labels per plate (layer name; row names), siblings of the plates, same --lift/--ch vars; `.is-sel` = chosen layer
+ *  .packets[data-packets]                 empty layer where the script appends packets (6x6 divs)
+ *  .panel [data-infra-panel]
+ *     button[data-device-btn=<id>]        roving buttons in chain order, aria-pressed
+ *     article.dev[data-device-panel=<id>] > section.lyr[data-layer-panel=<layer id>]   `.on` marks what is shown when `.is-armed`
+ *     button[data-layer-btn=<layer id>]   layer stepper per device, aria-pressed
+ *     button[data-flow=<flow id>]         flow toggles, aria-pressed; dl rows [data-flow-note=<flow id>]
+ *     [data-infra-live]                   aria-live polite line
+ */
+import { devices, links, flows, exits, RAIL_Y, type Device } from '../../data/infra';
+import './infra.css';
+
+const def = { device: 'aneic', layer: 'svc' };
+const byId = Object.fromEntries(devices.map((d) => [d.id, d]));
+const d = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
+const lift = (dev: Device) => dev.layers.length > 1;
+type Row = { label: string; n: number; slab?: boolean; bar?: number };
+/** What a plate shows: one row of containers per stack, snapshot slabs per retention tier, or the 500 GB to 54 GB bars. */
+const rows = (ly: Device['layers'][number]): Row[] =>
+  ly.groups ? ly.groups.map((g) => ({ label: g.name, n: g.items.length }))
+  : ly.id === 'pbs' ? [['Daily', 7], ['Weekly', 4], ['Monthly', 3]].map(([label, n]) => ({ label: label as string, n: n as number, slab: true }))
+  : ly.id === 'data' ? [{ label: '500 GB disk', n: 0, bar: 100 }, { label: '54 GB stored', n: 0, bar: 11 }]
+  : [];
+/** Outbound arc from the device's back edge to its label on the rail. */
+const exitLine = (e: (typeof exits)[number]) => {
+  const dev = byId[e.from], [w, dp] = dev.size, x0 = Math.min(Math.max(e.at[0], dev.pos[0] - w / 2 + 16), dev.pos[0] + w / 2 - 16), y0 = dev.pos[1] - dp / 2, [xa, ya] = e.at;
+  return `M${x0} ${y0}C${x0} ${y0 - 90} ${xa} ${ya + 110} ${xa} ${ya + 6}`;
+};
+---
+<section class="p-infra wrap" aria-labelledby="infra-h" data-scene="infra">
+  <p class="mono">The machines</p>
+  <h2 id="infra-h" class="infra-title">From the fibre to the backup</h2>
+  <div class="infra-grid">
+    <div class="stage" data-infra-stage aria-hidden="true">
+      <div class="world" data-infra-world>
+        <div class="floor"></div>
+        <svg class="cables" viewBox="0 0 1000 600" focusable="false">
+          <defs><marker id="exit-tip" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" /></marker></defs>
+          {links.map((l) => <path class={`cable cable-${l.kind}`} data-link={l.id} data-kind={l.kind} d={d(l.points)} pathLength="1" />)}
+          {exits.map((e) => <path class="exit-line" data-exit={e.label} d={exitLine(e)} pathLength="1" marker-end="url(#exit-tip)" />)}
+        </svg>
+        <div class="horizon"></div>
+        <div class="net-rail"><span class="mono">Internet</span></div>
+        {exits.map((e, i) => (
+          <span class="exit-label mono" data-exit={e.label} data-row={i < 3 ? i : 1} style={`--x:${e.at[0]};--y:${e.at[1]}`}>{e.label}</span>
+        ))}
+        {devices.map((dev) => (
+          <div class="device" data-device={dev.id} data-kind={dev.kind} style={`--x:${dev.pos[0]};--y:${dev.pos[1]};--w:${dev.size[0]};--d:${dev.size[1]};--h:${dev.size[2]}`}>
+            <i class="face face-top" data-face="top"></i>
+            <i class="face face-front" data-face="front"></i>
+            <i class="face face-side" data-face="side"></i>
+            {dev.id === 'aneic' && <i class="monitor"><svg viewBox="0 0 100 60" focusable="false"><polyline points="8,44 28,34 44,38 64,20 78,24 92,12" pathLength="1" /><line x1="8" y1="52" x2="92" y2="52" pathLength="1" /></svg></i>}
+            {dev.id === 'aneic-2' && <i class="lid"></i>}
+            {dev.id === 'router' && <><i class="ant"></i><i class="ant"></i></>}
+            {lift(dev) && dev.layers.map((ly, i) => {
+              const rws = rows(ly);
+              return (
+                <>
+                  <i class="plate" data-layer={ly.id} data-index={i} style={`--i:${i + 1}`}>
+                    {rws.map((r) => (
+                      <span class="pip-group">
+                        {r.bar ? <i class="pip bar" style={`width:${r.bar}%`}></i> : Array.from({ length: r.n }, () => <i class={`pip${r.slab ? ' slab' : ''}`}></i>)}
+                      </span>
+                    ))}
+                  </i>
+                  <span class="pl-tag pl-name mono" data-index={i} style={`--i:${i + 1}`}>{ly.name}</span>
+                  {rws.map((r, k) => <span class="pl-tag pl-row-tag mono" data-index={i} style={`--i:${i + 1};--k:${k}`}>{r.label}</span>)}
+                </>
+              );
+            })}
+            <span class="tag mono">{dev.label}</span>
+          </div>
+        ))}
+        <div class="packets" data-packets></div>
+      </div>
+      <p class="cap mono" data-cap></p>
+    </div>
+
+    <div class="panel" data-infra-panel>
+      <ol class="chain" aria-label="Devices, in the order traffic reaches them">
+        {devices.map((dev) => <li><button type="button" class="chip mono" data-device-btn={dev.id} aria-pressed={dev.id === def.device ? 'true' : 'false'}>{dev.label}</button></li>)}
+      </ol>
+      <button type="button" class="chip mono ov" data-overview hidden>Overview</button>
+      {devices.map((dev) => (
+        <article class:list={['dev', { on: dev.id === def.device }]} data-device-panel={dev.id}>
+          <h3 class="dev-name">{dev.label}</h3>
+          {dev.layers.map((ly) => (
+            <section class:list={['lyr', { on: dev.id === def.device && ly.id === def.layer }]} data-layer-panel={ly.id}>
+              {lift(dev) && <h4>{ly.name}</h4>}
+              <ul>{ly.lines.map((t) => <li>{t}</li>)}</ul>
+              {ly.groups && (
+                <dl class="groups">
+                  {ly.groups.map((g) => <div><dt class="mono">{g.name}</dt><dd>{g.items.join(', ')}</dd></div>)}
+                </dl>
+              )}
+              {ly.id === 'svc' && <p><a class="more" href="/work/homelab/">How it is run</a></p>}
+            </section>
+          ))}
+          {lift(dev) && (
+            <div class="stepper" role="group" aria-label={`${dev.label} layers`}>
+              {dev.layers.map((ly) => <button type="button" class="chip mono" data-layer-btn={ly.id} aria-pressed={dev.id === def.device && ly.id === def.layer ? 'true' : 'false'}>{ly.name}</button>)}
+            </div>
+          )}
+        </article>
+      ))}
+      <div class="flows">
+        <h3 class="dev-name">Flows</h3>
+        <div class="flow-btns" role="group" aria-label="Traffic flows">
+          {flows.map((f, i) => <button type="button" class="chip mono" data-flow={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+        </div>
+        <dl>
+          {flows.map((f) => (
+            <div data-flow-note={f.id}>
+              <dt class="mono">{f.label}</dt>
+              <dd>{f.note}{f.id === 'metrics' && <> <a class="more" href="/work/grafana-observability/">The Grafana work</a></>}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <p class="sr" aria-live="polite" data-infra-live></p>
+    </div>
+  </div>
+</section>
+<script>
+  import { later } from '../../scripts/idle';
+  later(() => import('../../scripts/scenes/infra'));
+</script>

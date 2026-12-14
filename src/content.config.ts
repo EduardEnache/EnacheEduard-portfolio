@@ -30,7 +30,8 @@ const projects = defineCollection({
       })).min(3).max(6),
       edges: z.array(z.object({ from: z.string(), to: z.string(), label: z.string().optional(), main: z.boolean().optional() })).min(3),
     }).optional(),
-    live: z.enum(['anuntulcasei', 'minecraft', 'health', 'monitoring', 'oneway', 'faelles', 'copenhagen-pass-maximizer', 'bucuresti-bites-vibes']).optional(),
+    live: z.enum(['anuntulcasei', 'minecraft', 'health', 'monitoring', 'oneway', 'faelles', 'copenhagen-pass-maximizer', 'bucuresti-bites-vibes', 'infra']).optional(),
+    scene: z.enum(['infra']).optional(), // bespoke interactive scene between the key numbers and the story
   }).refine(
     (d) => (d.story ?? []).every((s) => !s.shot || d.screenshots.some((x) => x.split(' | ')[0].trim() === s.shot!.split(' | ')[0].trim())),
     { message: 'story.shot must be one of the entry screenshots' },

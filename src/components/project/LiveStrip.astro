@@ -8,7 +8,7 @@ const offline = block?.rows.some((r) => r[2] !== 'n/a') ? 'Offline, last known v
 ---
 {data.live && block && (
   <section class="p-live wrap" aria-label={block.title}>
-    <div class="live" data-live={data.live} data-state="offline" data-scene="project-live">
+    <div class="live" data-live={block.src ?? data.live} data-state="offline" data-scene="project-live">
       <span class="pulse-rail" aria-hidden="true"><i class="pulse-run"></i></span>
       <p class="mono live-head"><span class="dot" aria-hidden="true"></span><span>{block.title}</span><span data-status>{offline}</span></p>
       <dl class="live-rows">

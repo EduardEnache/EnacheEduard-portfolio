@@ -1,5 +1,5 @@
 ---
-order: 5
+order: 6
 title: "Minecraft SMP"
 tagline: "A Fabric vanilla+ server for friends, with live status from the homelab."
 status: live

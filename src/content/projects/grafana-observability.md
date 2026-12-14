@@ -1,5 +1,5 @@
 ---
-order: 4
+order: 5
 title: "Grafana observability"
 tagline: "One command-centre dashboard with a row per project."
 status: live

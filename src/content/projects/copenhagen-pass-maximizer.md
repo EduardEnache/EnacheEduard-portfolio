@@ -1,5 +1,5 @@
 ---
-order: 7
+order: 8
 title: "Copenhagen Pass Maximizer"
 tagline: "A trip planner that works out which city card pays off."
 status: retired

@@ -1,0 +1,140 @@
+/* Homelab hardware scene. Everything is sized in floor units: --u is one unit (the stage is 1000 units wide), so the scene scales with its box.
+   The baseline (overview pose, drawn cables, whole panel) is pure CSS; scripts/scenes/infra.ts only drives the custom properties and state classes listed in InfraScene.astro. */
+.p-infra { padding-block: var(--space-6) 0; }
+.infra-title { font-size: clamp(26px, 3.2vw, 48px); margin: var(--space-2) 0 0; max-width: 24ch; }
+.infra-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--space-3); margin-top: var(--space-4); align-items: start; }
+
+/* stage: the camera host. Clip lives here, never on a preserve-3d ancestor (Safari). */
+.stage { grid-column: 1 / 8; position: relative; aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size; --u: 0.1cqw; perspective: calc(1800 * var(--u)); background: var(--water-900); border: 1px solid var(--line); touch-action: pan-y; }
+.world {
+  --yaw: -30deg; --pitch: 56deg; --z: 0.98; --ocx: 7.29; --ocy: 6.31; --cx: calc(var(--ocx) * 1cqw); --cy: calc(var(--ocy) * 1cqw);
+  position: absolute; left: 50%; top: 50%; width: calc(1000 * var(--u)); height: calc(600 * var(--u)); margin: calc(-300 * var(--u)) 0 0 calc(-500 * var(--u));
+  transform-style: preserve-3d; transform: translate3d(var(--cx), var(--cy), 0) scale(var(--z)) rotateX(var(--pitch)) rotateZ(var(--yaw));
+}
+.floor { position: absolute; inset: 0; background-color: var(--water-800); background-image: linear-gradient(var(--water-600) 1px, transparent 1px), linear-gradient(90deg, var(--water-600) 1px, transparent 1px); background-size: calc(50 * var(--u)) calc(50 * var(--u)); }
+.horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); }
+
+/* cables + outbound arcs on the floor */
+.cables { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cable, .exit-line { fill: none; stroke: var(--sky-500); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--dur-ui) var(--ease-tide), opacity var(--dur-ui) var(--ease-tide); }
+.cable-wan { stroke: var(--accent); }
+.cable-usbc { stroke-dasharray: 0.9 0.05; } /* the laptop's USB-C adapter reads as a segmented line */
+.exit-line { stroke: var(--sky-300); stroke-width: 2; stroke-dasharray: 0.035 0.025; }
+#exit-tip path { fill: var(--sky-300); }
+.cable.is-active { stroke: var(--paper); }
+.stage[data-flow] .cable:not(.is-active), .stage[data-flow] .exit-line:not(.is-active), .stage[data-flow] .exit-label:not(.is-active) { opacity: 0.35; }
+.exit-line.is-active { stroke: var(--accent); }
+
+/* the internet rail: a line beyond the back edge; the exit labels stand on it, so they never read as devices */
+.net-rail { transition: opacity var(--dur-ui) var(--ease-tide); position: absolute; left: calc(60 * var(--u)); right: calc(60 * var(--u)); top: calc(-70 * var(--u)); height: 2px; background: var(--sky-500); }
+.net-rail span { position: absolute; left: 0; top: 0; font-size: 11px; color: var(--sky-500); transform: translate3d(0, 0, calc(4 * var(--u))) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--pitch) * -1)) translate(0, 6px); transform-origin: 0 0; }
+.exit-label { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); white-space: nowrap; color: var(--sky-300); font-size: 11px; --ly: 0px; transform: translate3d(0, 0, calc(4 * var(--u))) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--pitch) * -1)) translate(-50%, -100%) translateY(var(--ly)); transform-origin: 0 0; transition: opacity var(--dur-ui) var(--ease-tide); }
+.exit-label[data-row="1"] { --ly: -17px; }
+.exit-label[data-row="2"] { --ly: -34px; }
+.exit-label.is-active { color: var(--accent); }
+
+/* devices: a box from a footprint (w x d) and a height (h); faces: top, front (+y edge), side (+x edge). Details are flat hard-stop patterns on the faces. */
+.device { --hz: calc(var(--h) * var(--u)); --edge: inset 0 0 0 1px rgb(20 26 34 / 0.55); position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--d) * var(--u)); margin: calc(var(--d) * var(--u) / -2) 0 0 calc(var(--w) * var(--u) / -2); transform-style: preserve-3d; transform: translateZ(calc(var(--rise, 0) * var(--hz) * -1)); }
+.face { position: absolute; display: block; opacity: var(--dim, 1); border-radius: 2px; box-shadow: var(--edge); transition: opacity var(--dur-ui) var(--ease-tide); }
+.face-top { inset: 0; transform: translateZ(var(--hz)); background: var(--taupe-300); }
+.face-front { left: 0; top: 100%; width: 100%; height: var(--hz); transform-origin: 0 0; transform: rotateX(90deg); background: var(--water-600); }
+.face-side { left: 100%; top: 0; width: var(--hz); height: 100%; transform-origin: 0 0; transform: rotateY(-90deg); background: var(--sky-700); }
+.device.is-focus .face-top { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* front-face details, every size in floor units */
+.device[data-device=isp] .face-front { background: linear-gradient(var(--accent), var(--accent)) calc(14 * var(--u)) 50% / calc(9 * var(--u)) calc(9 * var(--u)) no-repeat, linear-gradient(var(--sky-300), var(--sky-300)) calc(30 * var(--u)) 50% / calc(9 * var(--u)) calc(9 * var(--u)) no-repeat, linear-gradient(var(--water-900), var(--water-900)) calc(100% - 14 * var(--u)) 50% / calc(28 * var(--u)) calc(12 * var(--u)) no-repeat, var(--water-600); }
+.device[data-device=router] .face-front { background: repeating-linear-gradient(90deg, var(--accent) 0 calc(7 * var(--u)), transparent 0 calc(16 * var(--u))) calc(14 * var(--u)) 50% / calc(60 * var(--u)) calc(7 * var(--u)) no-repeat, linear-gradient(var(--water-900), var(--water-900)) calc(100% - 14 * var(--u)) 50% / calc(18 * var(--u)) calc(7 * var(--u)) no-repeat, var(--water-600); }
+.device[data-device=switch] .face-front { background: repeating-linear-gradient(90deg, var(--accent) 0 calc(4 * var(--u)), transparent 0 calc(16 * var(--u))) calc(20 * var(--u)) 26% / calc(112 * var(--u)) calc(4 * var(--u)) no-repeat, repeating-linear-gradient(90deg, var(--water-900) 0 calc(10 * var(--u)), transparent 0 calc(16 * var(--u))) calc(15 * var(--u)) 72% / calc(112 * var(--u)) calc(11 * var(--u)) no-repeat, var(--water-600); }
+.device[data-device=aneic] .face-front { background: radial-gradient(circle, var(--accent) 0 58%, transparent 62%) calc(16 * var(--u)) 50% / calc(11 * var(--u)) calc(11 * var(--u)) no-repeat, linear-gradient(var(--water-900), var(--water-900)) calc(38 * var(--u)) 50% / calc(14 * var(--u)) calc(6 * var(--u)) no-repeat, linear-gradient(var(--water-900), var(--water-900)) calc(58 * var(--u)) 50% / calc(14 * var(--u)) calc(6 * var(--u)) no-repeat, repeating-linear-gradient(90deg, var(--water-900) 0 calc(3 * var(--u)), transparent 0 calc(8 * var(--u))) calc(100% - 12 * var(--u)) 50% / calc(48 * var(--u)) 56% no-repeat, var(--water-600); }
+.device[data-device=aneic-2] .face-front { background: linear-gradient(var(--water-900), var(--water-900)) 50% 0 / calc(34 * var(--u)) calc(4 * var(--u)) no-repeat, var(--water-600); }
+/* laptop keyboard deck on the top face */
+.device[data-device=aneic-2] .face-top { background: linear-gradient(var(--taupe-500), var(--taupe-500)) 50% 88% / calc(44 * var(--u)) calc(16 * var(--u)) no-repeat, repeating-linear-gradient(90deg, transparent 0 calc(10 * var(--u)), var(--taupe-300) 0 calc(11.5 * var(--u))) 50% 34% / 80% 50% no-repeat, linear-gradient(var(--taupe-500), var(--taupe-500)) 50% 34% / 80% 50% no-repeat, var(--taupe-300); }
+.tag { position: absolute; left: 50%; top: 50%; white-space: nowrap; color: var(--paper); font-size: 11px; padding: 2px 5px; background: rgb(20 26 34 / 0.82); --tz: 34; --ly: 0px; transform: translate3d(0, 0, calc((var(--h) + var(--tz)) * var(--u))) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--pitch) * -1)) translate(-50%, -100%) translateY(var(--ly)); transform-origin: 0 0; transition: opacity var(--dur-ui) var(--ease-tide); }
+.device[data-device=router] .tag { --tz: 64; }
+.device[data-device=aneic] .tag, .device[data-device=aneic-2] .tag { --tz: 112; }
+.stage[data-focus] .device:not(.is-focus) { --dim: 0.35; }
+.stage[data-focus] .device:not(.is-focus) .tag { opacity: 0; }
+.stage[data-focus] .device:not(.is-focus) :is(.monitor, .lid, .ant) { opacity: 0; }
+.device.is-probe :is(.plate, .pl-tag) { --lift: 1 !important; --ch: 1 !important; }
+.stage[data-focus][data-flow] .exit-label, .stage[data-focus][data-flow] .net-rail, .stage[data-focus][data-flow] .exit-line { opacity: 0; }
+.ant { position: absolute; display: block; width: calc(5 * var(--u)); height: calc(52 * var(--u)); bottom: 100%; left: 12%; background: var(--water-900); border-radius: 2px; transform-origin: 50% 100%; transform: translateZ(var(--hz)) rotateX(-90deg); opacity: var(--dim, 1); box-shadow: 0 0 0 1px var(--sky-500); }
+.ant + .ant { left: auto; right: 12%; }
+
+/* upright planes: the Grafana kiosk on aneic, the laptop lid on aneic-2 (leans back 15 degrees, hinged at the back edge) */
+.monitor, .lid { position: absolute; display: block; left: 10%; width: 80%; bottom: 100%; transform-origin: 50% 100%; opacity: var(--dim, 1); }
+.monitor { height: calc(84 * var(--u)); transform: translateZ(var(--hz)) rotateX(-90deg); background: var(--water-900); border: 3px solid var(--sky-300); }
+.monitor svg { display: block; width: 100%; height: 100%; }
+.monitor polyline, .monitor line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.monitor line { stroke: var(--sky-700); }
+.lid { height: calc(100 * var(--u)); transform: translateZ(var(--hz)) rotateX(-75deg); background: var(--water-900); border: 3px solid var(--water-600); }
+.lid::after { content: ''; position: absolute; inset: 6%; background: var(--sky-300); opacity: 0.2; }
+
+/* layer plates: collapsed on top of the device until --lift rises (JS) */
+.plate { position: absolute; inset: 0; display: grid; grid-auto-rows: calc(8 * var(--u)); row-gap: calc(24 * var(--u)); align-content: start; padding: calc(10 * var(--u)) calc(10 * var(--u)); opacity: 0; --zl: calc(var(--hz) + (var(--i) * var(--lift, 0) * 34 + var(--ch, 0) * 40) * var(--u)); transform: translateZ(var(--zl)); background: var(--taupe-300); border-radius: 2px; box-shadow: var(--edge); }
+.plate[data-index="1"] { background: var(--water-600); }
+.plate[data-index="2"] { background: var(--sky-700); }
+.plate[data-index="3"] { background: var(--water-800); outline: 1px solid var(--sky-500); }
+.plate[data-index="0"] .pip, .plate[data-index="3"] .pip { background: var(--paper); }
+.pip-group { display: flex; align-items: center; gap: calc(3 * var(--u)); }
+.pip { display: block; flex: none; width: calc(8 * var(--u)); height: calc(8 * var(--u)); background: var(--paper); }
+.pip.slab { width: calc(14 * var(--u)); height: calc(6 * var(--u)); background: var(--sky-300); }
+.pip.bar { background: var(--accent); }
+/* plate labels: billboards beside/in front of the raised plates (siblings, because a plate's opacity would flatten 3D children) */
+.pl-tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 9px; line-height: 1.1; padding: 0 3px; color: var(--paper); background: rgb(20 26 34 / 0.82); opacity: 0; --ly: 0px; --zl: calc(var(--hz) + (var(--i) * var(--lift, 0) * 34 + var(--ch, 0) * 40) * var(--u)); }
+.pl-name { left: 50%; top: 100%; font-size: 11px; color: var(--sky-300); transform: translate3d(0, 0, var(--zl)) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--pitch) * -1)) translate3d(-50%, 2px, 40px); transform-origin: 0 0; }
+.pl-name.is-sel { color: var(--accent); }
+.pl-row-tag { top: calc((10 + 32 * var(--k, 0) + 4) * var(--u)); transform: translate3d(0, 0, calc(var(--zl) + 1px)) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--pitch) * -1)) translate3d(calc(-100% - 10px), -50%, 40px); transform-origin: 0 0; }
+.packets { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; }
+.pk { position: absolute; left: 0; top: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--accent); }
+.stage[data-flow=backup] .pk { background: var(--paper); }
+.stage[data-flow=metrics] .pk { background: var(--sky-300); }
+.cap { position: absolute; left: 12px; bottom: 10px; right: 12px; margin: 0; font-size: 11px; color: var(--paper); pointer-events: none; }
+.cap:empty { display: none; }
+.cap { transition: opacity var(--dur-ui) var(--ease-tide); }
+.cap.is-off { opacity: 0; }
+
+/* panel */
+.panel { grid-column: 8 / 13; min-width: 0; }
+.chain { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: none; flex-wrap: wrap; gap: var(--space-1); }
+.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; white-space: nowrap; transition: border-color var(--dur-ui) var(--ease-tide), color var(--dur-ui) var(--ease-tide); }
+.chip[hidden] { display: none; }
+.ov { margin: 0 0 var(--space-3); }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.dev { margin-bottom: var(--space-4); }
+.dev-name { font-size: var(--fs-md); margin: 0 0 var(--space-2); }
+.lyr { padding-block: var(--space-2); border-top: 1px solid var(--line); }
+.lyr h4 { font: 500 var(--fs-base)/1.3 var(--font-text); color: var(--ink); margin: 0 0 var(--space-1); }
+.lyr ul { margin: 0; padding: 0; list-style: none; }
+.lyr li { font-size: var(--fs-base); line-height: 1.5; max-width: var(--measure); }
+.lyr li + li { margin-top: 4px; }
+.groups { margin: var(--space-2) 0 0; }
+.groups div { display: grid; gap: 2px; padding-block: 6px; }
+.groups dd { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.45; }
+.more { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.more:hover { color: var(--accent); }
+.stepper, .flow-btns { display: none; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
+.flows dl { margin: var(--space-2) 0 0; }
+.flows dl div { padding-block: var(--space-1); border-top: 1px solid var(--line); }
+.flows dd { margin: 4px 0 0; max-width: var(--measure); font-size: var(--fs-base); line-height: 1.5; }
+
+/* armed: JS owns the panel, one device and one layer at a time */
+@media (min-width: 701px) { .is-armed .stage { position: sticky; top: 12svh; } }
+.is-armed .chain, .is-armed .stepper, .is-armed .flow-btns { display: flex; }
+.is-armed .stage { cursor: pointer; }
+.is-armed .dev:not(.on), .is-armed .lyr:not(.on) { display: none; }
+.is-armed .lyr { border-top: 0; padding-top: 0; }
+
+@media (max-width: 700px) {
+  .exit-label, .pl-row-tag { display: none; }
+  .pl-name, .stage[data-focus] .tag { font-size: 7px; }
+  .net-rail span::after { content: ' \2190  tunnels'; }
+  .net-rail span { transform: translate3d(0, 0, calc(4 * var(--u))) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--pitch) * -1)) translate(0, -120%); }
+  .stage { grid-column: 1 / -1; aspect-ratio: 5 / 4; }
+  .world { --yaw: -40deg; --pitch: 52deg; --z: 0.94; --ocx: 7.75; --ocy: 4.79; }
+  .panel { grid-column: 1 / -1; }
+  .cap { top: 10px; bottom: auto; right: 42%; }
+  .more { display: inline-flex; align-items: center; min-height: 44px; }
+  .flows .more { padding-block: 12px; }
+}
+/* base.css forces 0.15s transitions on everything in reduced motion; the 3D scene must not lag (the camera is measured), so it switches instantly */
+@media (prefers-reduced-motion: reduce) { .world, .world *, .cap, .chip { transition: none !important; } }

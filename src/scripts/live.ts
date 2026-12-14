@@ -74,10 +74,16 @@ function fill(block: HTMLElement, d: Data) {
   block.dispatchEvent(new CustomEvent('live:fill', { detail: { state: block.dataset.state } }));
 }
 
+let snapshot: Record<string, Data | null> | null = null;
+/** The last /all answer (scenes read extra blocks from it instead of fetching again); 'live:data' fires on document after each fill. */
+export const liveSnapshot = () => snapshot;
+
 /** Fills every [data-live] block under root; resolves true when the API answered, false when the fallback stays. */
 export async function hydrateLive(root: ParentNode = document): Promise<boolean> {
   const all = await fetchLive();
   if (!all) return false;
+  snapshot = all;
+  document.dispatchEvent(new CustomEvent('live:data'));
   root.querySelectorAll<HTMLElement>('[data-live]').forEach((block) => {
     const d = all[block.dataset.live!];
     if (d) fill(block, d);

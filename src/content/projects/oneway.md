@@ -1,5 +1,5 @@
 ---
-order: 3
+order: 4
 title: "ONE·WAY"
 tagline: "An Instagram follow-graph analyzer that runs entirely in your browser."
 status: live

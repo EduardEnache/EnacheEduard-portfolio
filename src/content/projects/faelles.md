@@ -1,5 +1,5 @@
 ---
-order: 6
+order: 7
 title: "fælles."
 tagline: "A shared trip photo and video app with resumable uploads and a map."
 status: retired
