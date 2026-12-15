@@ -92,6 +92,8 @@
         "items": [
           "Ubuntu Server",
           "Proxmox VE",
+          "Proxmox Backup Server",
+          "ZFS",
           "systemd",
           "Bash",
           "SSH"
@@ -111,7 +113,7 @@
           "Prometheus",
           "Grafana",
           "Loki",
-          "Promtail",
+          "Alloy",
           "cAdvisor",
           "node-exporter"
         ]
@@ -177,9 +179,10 @@
       "Prompt Engineering"
     ],
     "homelab": [
-      "Self-hosted home lab: a Proxmox hypervisor running an Ubuntu Server VM with a Docker Compose platform, hosting several self-built web applications, exposed securely through Tailscale and Cloudflare.",
-      "Monitoring and observability stack (Prometheus, Grafana, Loki/Promtail, cAdvisor, node-exporter) with a custom Python exporter for external service metrics.",
-      "Python watchdog on a systemd timer that detects unhealthy containers, crash loops, disk/memory pressure and failed units, alerts on Telegram and pings an external dead-man switch.",
+      "Two-node home lab: a Proxmox VE mini PC running an Ubuntu Server VM with about 30 containers across 7 Docker Compose stacks, plus a standalone Proxmox laptop node running Proxmox Backup Server. Public sites (anuntulcasei.ro, eduardenache.ro) are served only through outbound Cloudflare Tunnels; admin access stays private over Tailscale.",
+      "Nightly incremental, deduplicated VM backups to Proxmox Backup Server (a 500 GB disk stored as 54 GB) with 7-daily/4-weekly/3-monthly retention, weekly verification and a tested restore.",
+      "Monitoring and observability stack (Prometheus, Grafana, Loki/Alloy, cAdvisor, node-exporter on both hosts) with a custom Python exporter for external service metrics and a Grafana dashboard per node.",
+      "Python watchdog on a systemd timer that detects unhealthy containers, crash loops, disk/memory pressure, failed units, stale backups and a full backup datastore, alerts on Telegram and pings an external dead-man switch.",
       "Weekly container updates with a health gate and automatic rollback; every service versioned in Git with secret scanning before each commit; scripted disaster-recovery rebuild."
     ]
   }
