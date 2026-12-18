@@ -40,16 +40,26 @@ export async function health(cfg) {
     uptime_days: num(up, 1), cpu_pct: num(cpu, 1), mem_pct: num(mem, 1), disk_pct: num(disk, 1),
     containers: num(containers), stacks: num(stacks),
     last_update: null, // no machine-readable weekly-update result exists yet
+    alerts: cfg.widgetFile ? (await orNull(widgetFeed(cfg)))?.alerts ?? null : null,
   };
 }
 
+// Host-written feed (homelab-watch): AnuntulCasei visitors per day, oldest first, and the open alert count.
+async function widgetFeed(cfg) {
+  const j = JSON.parse(await readFile(cfg.widgetFile, 'utf8'));
+  if (!(Date.now() - j?.updated * 1000 < FILE_MAX_AGE_MS)) return null;
+  const days = Array.isArray(j.visitors) && j.visitors.length === 7 ? j.visitors.map((d) => num(d?.[1])) : null;
+  return { days: days?.every((n) => n != null) ? days : null, alerts: num(j.alerts) };
+}
+
 export async function anuntulcasei(cfg) {
-  const [stats, listings, health, scans] = await Promise.all([
+  const [stats, listings, health, scans, feed] = await Promise.all([
     orNull(get(`${cfg.casataUrl}/stats`)),
     orNull(scalar(cfg, 'casata_catalogue_active_listings')),
     // a portal is healthy when not paused, last HTTP status < 400 and scanned within 24h
     orNull(prom(cfg, 'count(casata_source_paused==0 and casata_source_last_http_status<400 and time()-casata_source_last_scan_timestamp_seconds<86400)').then((r) => r[0]?.[1] ?? 0)),
     orNull(prom(cfg, 'casata_source_last_scan_timestamp_seconds')),
+    cfg.widgetFile ? orNull(widgetFeed(cfg)) : null,
   ]);
   const portals = await orNull(prom(cfg, 'count(casata_source_active_listings)').then((r) => r[0]?.[1]));
   if (!stats && listings == null && !scans) throw new Error('upstream');
@@ -57,6 +67,7 @@ export async function anuntulcasei(cfg) {
     listings: num(listings), properties: num(stats?.total), new_24h: num(stats?.newToday),
     portals: num(portals), portals_healthy: num(health),
     last_crawl_at: iso(scans ? Math.max(...scans.map((s) => s[1])) : NaN),
+    visitors_today: feed?.days ? feed.days[6] : null, visitors_7d: feed?.days ?? null,
   };
 }
 

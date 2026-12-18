@@ -153,3 +153,26 @@ test('CORS and methods', async () => {
 });
 
 test.after(() => upstream.close());
+
+test('widget feed: visitors and alerts only from a fresh, well-formed file', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wf-'));
+  const file = join(dir, 'w.json');
+  const read = async (j) => {
+    writeFileSync(file, JSON.stringify(j));
+    const s = await start({ widgetFile: file });
+    const a = await (await fetch(`${s.url}/v1/anuntulcasei`)).json();
+    const h = await (await fetch(`${s.url}/v1/health`)).json();
+    s.close();
+    return [a, h];
+  };
+  const now = Math.floor(Date.now() / 1000), days = [1, 2, 3, 4, 5, 6, 7].map((n) => ['2026-12-1' + n, n]);
+  let [a, h] = await read({ visitors: days, alerts: 2, updated: now });
+  assert.equal(a.visitors_today, 7);
+  assert.deepEqual(a.visitors_7d, [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(h.alerts, 2);
+  [a, h] = await read({ visitors: days, alerts: 2, updated: now - 31 * 60 }); // stale
+  assert.equal(a.visitors_today, null);
+  assert.equal(h.alerts, null);
+  [a] = await read({ visitors: days.slice(1), alerts: 0, updated: now }); // wrong shape
+  assert.equal(a.visitors_7d, null);
+});
