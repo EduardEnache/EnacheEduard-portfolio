@@ -264,14 +264,17 @@
 .tg { font-size: clamp(14px, 1.1vw, 16px); }
 .tg-top { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; background: var(--bg2); border-bottom: 1px solid var(--bd); }
 .tg-top i { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 50% 66%, var(--bg2) 0 14%, transparent 16%), var(--acc); }
-.tg-top small { display: block; font-weight: 400; color: var(--tx3); font-size: 12px; }
+.tg-top small { display: block; font-weight: 400; color: var(--tx3); font-size: max(12px, 0.86em); }
 .tg-chat { padding: 12px 10px 16px; }
 .tg-msg { border-radius: 14px; overflow: hidden; background: var(--bg2); }
 .tg-msg img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .tg-msg p { padding: 10px 12px 12px; line-height: 1.45; }
 .tg-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
-.tg-keys span { padding: 8px 4px; border-radius: 8px; background: var(--bg2); color: var(--acc-fg); font-weight: 600; font-size: 12px; text-align: center; white-space: nowrap; }
-.tg-keys span.wide { grid-column: 1 / -1; font-size: 13.5px; }
+.tg-keys span { padding: 0.6em 0.3em; border-radius: 0.6em; background: var(--bg2); color: var(--acc-fg); font-weight: 600; font-size: max(12px, 0.86em); text-align: center; white-space: nowrap; }
+.tg-keys span.wide { grid-column: 1 / -1; font-size: max(12px, 0.96em); }
+/* on the cover the phone is a picture: scale its text with it */
+.cv .tg { font-size: 4.3cqw; }
+.cv .tg-top small, .cv .tg-keys span { font-size: 0.86em; }
 
 /* ---------- 7. prices: the medians drawn, then the page they come from ---------- */
 .f-prices .sc-head { text-align: center; }
@@ -341,12 +344,8 @@
   .f-search figure { align-items: center; margin-top: var(--space-3); }
   .f-search figure .pframe { box-shadow: none; }
   .f-search .ac-filters { display: flex; width: min(100%, 420px); font-size: 14px; }
-  .f-map-crop { height: 520px; }
-  .f-map-art { display: none; }
+  .f-map-crop { display: none; }
   .f-map .sc-head { position: static; max-width: none; margin: 0 var(--margin) var(--space-3); padding: 0; background: none; box-shadow: none; }
-  .f-map-crop .pframe { display: none; }
-  .f-map-crop { height: auto; overflow: visible; }
-  .f-map-crop::after { display: none; }
   .f-map .pframe { display: block; margin-inline: auto; }
   .f-map-tool { display: none; }
   .f-map figcaption { margin-top: var(--space-2); }
