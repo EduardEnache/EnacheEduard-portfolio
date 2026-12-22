@@ -19,7 +19,8 @@
 .sc figure { margin: 0; }
 
 /* screen shells */
-.scr { position: relative; aspect-ratio: 800 / 540; overflow: hidden; container-type: inline-size; border-radius: var(--radius-card); background: var(--bg); }
+/* screens have a fixed shape, so their insides can wait until they are near: most of this page's layout work */
+.scr { content-visibility: auto; position: relative; aspect-ratio: 800 / 540; overflow: hidden; container-type: inline-size; border-radius: var(--radius-card); background: var(--bg); }
 .pframe { position: relative; aspect-ratio: 360 / 740; overflow: hidden; container-type: inline-size; border-radius: 34px; border: 6px solid var(--water-600); background: var(--bg); }
 
 /* desktop canvas: 1 unit = 1/800 of the screen width */
@@ -195,9 +196,9 @@
 .cv .sc-head { position: relative; z-index: 2; text-align: center; }
 .cv .sc-head h2 { font-size: clamp(40px, 6vw, 96px); }
 .cv .sc-head p { margin-inline: auto; }
-.cv-view { position: relative; height: clamp(520px, 90svh, 880px); margin-top: 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 76%, transparent); }
+.cv-view { content-visibility: auto; position: relative; height: clamp(520px, 90svh, 880px); margin-top: 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 76%, transparent); }
 .cv-tilt { position: absolute; left: 50%; top: 50%; display: flex; align-items: flex-start; gap: 1.6vw; width: 150vw; transform: translate(-50%, -50%) perspective(2400px) rotateX(16deg) rotateZ(-11deg); }
-.cv-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.6vw; }
+.cv-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.6vw; will-change: transform; }
 .cv-col > * { flex: none; box-shadow: 0 20px 50px rgb(0 0 0 / 0.45); }
 .cv-col .pframe { border-width: 4px; border-radius: 1.6vw; }
 .cv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vw; box-shadow: none; }
