@@ -10,7 +10,7 @@ scene('flow', (fig) => {
   let lock: Element | null = null;
   const show = (node: Element | null) => {
     fig.querySelectorAll('.on, .hot, .is-hl').forEach((e) => e.classList.remove('on', 'hot', 'is-hl'));
-    const svg = node?.ownerSVGElement;
+    const svg = (node as SVGElement | null)?.ownerSVGElement;
     if (!node || !svg) return;
     const id = (node as SVGElement).dataset.id!;
     svg.classList.add('is-hl');

@@ -19,6 +19,7 @@ facts:
   - { label: SEO landing pages, value: "977" }
 # "path | alt text"; entries without " | " get a generic alt
 live: anuntulcasei
+scene: app
 numbers:
   - { value: 7, label: "portals crawled" }
   - { value: 977, label: "SEO landing pages" }
