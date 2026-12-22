@@ -60,10 +60,15 @@ scene('app-prices', (el) => {
 
 scene('app-system', (el) => {
   mm.add({ motion: conditions.motion, pin: PIN }, (ctx) => {
-    if (!ctx.conditions?.motion || !ctx.conditions.pin || !below(el)) return;
+    if (!ctx.conditions?.motion || !below(el)) return;
+    const pin = ctx.conditions.pin;
     el.classList.add('is-armed');
-    const dark = el.querySelectorAll('.ds')[1], line = el.querySelector('.f-system-sweep')!;
-    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: () => '+=' + innerHeight * 0.9, pin: true, scrub: dur('ui'), invalidateOnRefresh: true } })
+    const stack = el.querySelector('.f-system-stack')!, dark = el.querySelectorAll('.ds')[1], line = el.querySelector('.f-system-sweep')!;
+    // wide screens hold the board for the sweep; small ones sweep as it scrolls past
+    const scrollTrigger = pin
+      ? { trigger: el, start: 'top top', end: () => '+=' + innerHeight * 0.9, pin: true, scrub: dur('ui'), invalidateOnRefresh: true }
+      : { trigger: stack, start: 'top 55%', end: 'bottom 85%', scrub: dur('ui') };
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger })
       .fromTo(dark, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 7 }, 1.5)
       .fromTo(line, { xPercent: 0, opacity: 0 }, { xPercent: 100, opacity: 1, duration: 7, immediateRender: true }, 1.5)
       .to(line, { opacity: 0, duration: 0.5 }, 8.5)

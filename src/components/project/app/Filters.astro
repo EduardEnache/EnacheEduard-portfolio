@@ -8,12 +8,12 @@ const { class: cls } = Astro.props;
   <p class="ac-filters-h"><b>Filtre</b><span>Resetează</span></p>
   <div class="ac-group">
     <p class="eyebrow">Locație</p>
-    <div class="ac-wrap">{sectors.map((s) => <span class:list={['ac-pill', { on: s === 'Sector 3' }]}>{s}</span>)}</div>
+    <div class="ac-wrap">{sectors.map((s) => <span class="ac-pill">{s}</span>)}</div>
     <p class="ac-link">Desenează o zonă pe hartă →</p>
   </div>
   <div class="ac-group">
     <p class="eyebrow">Metrou</p>
-    <p class="ac-switch">Aproape de metrou<i class="on"></i></p>
+    <p class="ac-switch">Aproape de metrou<i></i></p>
   </div>
   <div class="ac-group">
     <p class="eyebrow">Preț</p>

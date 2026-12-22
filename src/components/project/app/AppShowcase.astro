@@ -75,7 +75,7 @@ const max = Math.max(...bars.flatMap((t) => t.rows.map((r) => perM2(r[3]))));
     <FrameHead id="mp-h" title="Draw where you want to live" text="Draw an area on the map and only the listings inside it stay." />
     <figure>
       <div class="f-map-crop casa" lang="ro">
-        <div role="img" aria-label="Map of Bucharest with metro lines, price pins and a drawn area in the east." style="display:contents">
+        <div class="f-map-art" role="img" aria-label="Map of Bucharest with metro lines, price pins and a drawn area in the east.">
           <MapView zone={DESK_ZONE} />
         </div>
         <div class="f-map-tool" aria-hidden="true"><span>Metrou</span><span class="on">Desenează zona</span></div>
@@ -115,7 +115,7 @@ const max = Math.max(...bars.flatMap((t) => t.rows.map((r) => perM2(r[3]))));
           <h3>Median pe m² · {t.head === 'Camere' ? 'după camere' : 'după anul construcției'}</h3>
           <ul>
             {t.rows.map((r) => (
-              <li class:list={{ top: perM2(r[3]) === Math.max(...t.rows.map((x) => perM2(x[3]))) }}>
+              <li>
                 <span>{r[0]}</span><span><i style={`width:${((perM2(r[3]) / max) * 100).toFixed(1)}%`}></i></span><b>{r[3].replace('/m²', '')}</b>
               </li>
             ))}
@@ -126,7 +126,7 @@ const max = Math.max(...bars.flatMap((t) => t.rows.map((r) => perM2(r[3]))));
     </div>
     <PricesScreen />
     <Phone label="AnunțulCasei price page for Titan on a phone.">
-      <div class="pn-pad" style="font-size:0.9em"><PriceTables only={[0, 1]} /></div>
+      <div class="pn-pad" style="font-size:0.82em"><PriceTables /></div>
     </Phone>
   </div>
 </section>
