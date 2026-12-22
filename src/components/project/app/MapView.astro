@@ -1,0 +1,29 @@
+---
+/** The app's map: the captured base (OpenFreeMap tiles recoloured by the app) with its price and cluster pins as HTML.
+ *  `zone` adds a drawn area; pins outside it are dimmed. The caller places the visible OpenFreeMap credit. */
+import light from '../../../assets/anuntulcasei/map-light.webp';
+import dark from '../../../assets/anuntulcasei/map-dark.webp';
+import phone from '../../../assets/anuntulcasei/map-phone.webp';
+import { DESK, PHONE } from './map-pins';
+interface Props { theme?: 'dark'; small?: boolean; zone?: [number, number][] }
+const { theme, small, zone } = Astro.props;
+const m = small ? PHONE : DESK;
+const img = small ? phone : theme ? dark : light;
+const inside = (x: number, y: number) => !!zone?.reduce((hit, [x1, y1], i) => {
+  const [x2, y2] = zone[(i + 1) % zone.length];
+  return (y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1 ? !hit : hit;
+}, false);
+---
+<div class="mp" style={`aspect-ratio:${m.w}/${m.h}`}>
+  <img src={img.src} width={img.width} height={img.height} alt="" loading="lazy" decoding="async" />
+  {zone && (
+    <svg viewBox={`0 0 ${m.w} ${m.h}`}>
+      <path class="mp-fill" d={`M${zone.join('L')}Z`} />
+      <path class="mp-zone" pathLength="1" d={`M${zone.join('L')}Z`} />
+    </svg>
+  )}
+  {m.pins.map(([t, x, y]) => (
+    <span class:list={[t.endsWith('k') ? 'mp-pin' : 'mp-cluster', { out: zone && !inside(x, y) }]} style={`left:${((x / m.w) * 100).toFixed(2)}%;top:${((y / m.h) * 100).toFixed(2)}%`}>{t}</span>
+  ))}
+  {zone?.map(([x, y]) => <i class="mp-node" style={`left:${((x / m.w) * 100).toFixed(2)}%;top:${((y / m.h) * 100).toFixed(2)}%`}></i>)}
+</div>

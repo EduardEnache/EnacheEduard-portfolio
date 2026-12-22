@@ -1,0 +1,16 @@
+---
+/** /preturi/titan: the three median price tables, figures as the app shows them. */
+import { prices } from './data';
+interface Props { only?: number[] }
+const { only } = Astro.props;
+---
+{prices.filter((_, i) => !only || only.includes(i)).map((t) => (
+  <div class="ac-tablewrap">
+    <p class="ac-th">{t.title}</p>
+    <div class="ac-table">
+      <p class="ac-cap">{t.caption}</p>
+      <p class="ac-tr head"><span>{t.head}</span><span>Anunțuri</span><span>Preț median</span><span>Median pe m²</span></p>
+      {t.rows.map((r) => <p class="ac-tr">{r.map((c) => <span>{c}</span>)}</p>)}
+    </div>
+  </div>
+))}

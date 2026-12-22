@@ -1,0 +1,53 @@
+---
+/** Frame 1: a tilted wall of the app's own screens, sharp in the middle, blurring toward the edges. */
+import FrameHead from './FrameHead.astro';
+import HomeScreen from './HomeScreen.astro';
+import SearchScreen from './SearchScreen.astro';
+import ListingScreen from './ListingScreen.astro';
+import MapScreen from './MapScreen.astro';
+import PricesScreen from './PricesScreen.astro';
+import Telegram from './Telegram.astro';
+import Phone from './Phone.astro';
+import Card from './Card.astro';
+import Newest from './Newest.astro';
+import Filters from './Filters.astro';
+import { cards } from './data';
+---
+<section class="sc cv" aria-labelledby="cv-h" data-scene="app-cover">
+  <div class="wrap"><FrameHead id="cv-h" title="Inside the app" text="AnunțulCasei's screens, redrawn here with the app's own colours and type." /></div>
+  {/* decoration: every screen appears again below with its own description */}
+  <div class="cv-view" aria-hidden="true" inert>
+    <div class="cv-tilt">
+      <div class="cv-col">
+        <PricesScreen class="b2" />
+        <SearchScreen theme="dark" class="b1" />
+        <MapScreen class="b2" />
+        <HomeScreen theme="dark" class="b2" />
+      </div>
+      <div class="cv-col">
+        <MapScreen theme="dark" class="b1" />
+        <HomeScreen />
+        <ListingScreen theme="dark" />
+        <SearchScreen class="b2" />
+      </div>
+      <div class="cv-col">
+        <ListingScreen class="b1" />
+        <div class="cv-pair">
+          <Phone label="Search on a phone" theme="dark" tab="Caută"><div class="pn-pad"><Card card={cards[0]} /><Card card={cards[1]} /></div></Phone>
+          <Phone label="Telegram alert" bare><Telegram /></Phone>
+        </div>
+        <SearchScreen theme="dark" />
+        <PricesScreen theme="dark" class="b2" />
+      </div>
+      <div class="cv-col">
+        <HomeScreen class="b2" />
+        <PricesScreen theme="dark" class="b1" />
+        <div class="cv-pair b2">
+          <Phone label="Newest listings"><div class="pn-pad"><Newest /></div></Phone>
+          <Phone label="Filters" theme="dark"><div class="pn-pad"><Filters /></div></Phone>
+        </div>
+        <ListingScreen class="b2" />
+      </div>
+    </div>
+  </div>
+</section>

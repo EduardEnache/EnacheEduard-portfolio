@@ -1,0 +1,35 @@
+---
+/** The app's design system on one board: its real colour tokens (web/app/globals.css), its type and its components. */
+import { hist, icon } from './data';
+interface Props { theme?: 'dark' }
+const { theme } = Astro.props;
+const tokens = [
+  ['bg', '#f8f3eb', '#1d1915'], ['bg2', '#fffcf7', '#25211c'], ['bg3', '#f1eadf', '#2d2822'], ['line', '#e8dfd1', '#3a332c'],
+  ['tx', '#2b2520', '#f4ede3'], ['tx2', '#5e544a', '#c9bdad'], ['acc', '#a85d43', '#a85d43'], ['acc-fg', '#934f38', '#e5a88e'],
+  ['pos', '#436a49', '#a3c9a5'], ['warn', '#8a5a14', '#e8c07f'], ['neg', '#a83a36', '#f2a093'], ['save', '#8ec5ff', '#8ec5ff'],
+];
+---
+<div class="ds casa" data-theme={theme}>
+  <div class="ds-col ds-colors">
+    <p class="eyebrow">{theme ? 'Culori · întunecat' : 'Culori · luminos'}</p>
+    <ul>{tokens.map(([n, l, d]) => <li><i style={`background:${theme ? d : l}`}></i><b>{n}</b><span>{theme ? d : l}</span></li>)}</ul>
+  </div>
+  <div class="ds-col ds-type">
+    <p class="eyebrow">Tipografie · Geist</p>
+    <p class="ds-aa">Aa</p>
+    <p class="ds-price">105 000 € <small>36 / 700</small></p>
+    <p class="ds-h">Apartament 3 camere în Titan <small>28 / 700</small></p>
+    <p class="ds-body">Case, apartamente și terenuri din București și Ilfov <small>15 / 400</small></p>
+    <p class="ds-meta">60 m² · 3 camere · etaj 3 / 4 <small>12 / 500</small></p>
+  </div>
+  <div class="ds-col ds-parts">
+    <p class="eyebrow">Componente</p>
+    <p class="ds-row"><span class="ac-btn">Caută</span><span class="ds-line">Vezi pe OLX<svg viewBox="0 0 24 24"><path d={icon.out} /></svg></span></p>
+    <p class="ds-row"><span class="ac-save"><svg viewBox="0 0 24 24"><path d={icon.bell} /></svg>Salvează și primește alerte</span></p>
+    <p class="ds-row"><span class="ac-seg"><span class="on">Listă</span><span>Grilă</span><span>Hartă</span></span><i class="ds-sw on"></i><i class="ds-sw"></i></p>
+    <p class="ds-row"><span class="ac-pill">sub 80 000 €</span><span class="ac-pill on">3 cam.</span></p>
+    <p class="ds-row"><span class="ds-badge"><i></i>Nou</span><span class="ds-badge">↓ 10 000 €</span><span class="ac-code">HMZ</span><span class="ac-code">P24</span><span class="ac-line">M1</span></p>
+    <p class="ds-row"><span class="mp-cluster">27</span><span class="mp-pin">119k</span></p>
+    <div class="ac-hist">{hist.slice(0, 24).map((h) => <span style={`height:${Math.round((h / 44) * 100)}%`}></span>)}</div>
+  </div>
+</div>

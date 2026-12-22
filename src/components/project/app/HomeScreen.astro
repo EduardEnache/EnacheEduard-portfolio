@@ -1,0 +1,21 @@
+---
+/** The public home page, desktop. */
+import Browser from './Browser.astro';
+import Newest from './Newest.astro';
+import { types, portals, icon } from './data';
+interface Props { theme?: 'dark'; class?: string }
+const { theme, class: cls } = Astro.props;
+---
+<Browser theme={theme} class={cls} guest label="AnunțulCasei home page: all for-sale listings in one place, a search box and the newest apartments.">
+  <div class="hm">
+    <div>
+      <p class="hm-h1">Toate anunțurile<br />de vânzare,<br />într-un singur loc.</p>
+      <p class="hm-lead">Case, apartamente și terenuri din București și Ilfov, de pe toate site-urile mari. Grupăm anunțurile identice de pe mai multe site-uri. Alertă pe Telegram când apare ceva nou.</p>
+      <div class="ac-tabs">{types.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}</div>
+      <div class="ac-search"><svg viewBox="0 0 24 24"><path d={icon.search} /></svg><p>Zonă, stradă, stație de metrou sau cuvânt cheie</p><span class="ac-btn">Caută</span></div>
+      <p class="hm-stats">Gratuit · <b>107 304</b> anunțuri active · <b>444</b> apărute azi</p>
+    </div>
+    <Newest />
+  </div>
+  <div class="hm-portals">{portals.map((p) => <span>{p}</span>)}</div>
+</Browser>

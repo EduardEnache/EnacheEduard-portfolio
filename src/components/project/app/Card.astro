@@ -1,0 +1,20 @@
+---
+/** A result card of the app, sized in em so a screen and an enlarged detail share it. `row` = the compact map-list form. */
+import { cards, icon } from './data';
+interface Props { card: (typeof cards)[number]; row?: boolean }
+const { card, row } = Astro.props;
+---
+<div class:list={['ac-card', { row }]}>
+  <div class="ac-photo">
+    <img src={card.photo.src} width={card.photo.width} height={card.photo.height} alt="" loading="lazy" decoding="async" />
+    <span class="ac-new"><i></i>Nou</span>
+    {!row && <span class="ac-fav"><svg viewBox="0 0 24 24"><path d={icon.heart} /></svg></span>}
+  </div>
+  <div class="ac-body">
+    <p class="ac-pr"><b>{card.price}</b><span>{card.ppm}</span></p>
+    <p>{card.spec}</p>
+    <p class="ac-zone">{card.zone}</p>
+    {card.metro && <p class="ac-metro"><span class="ac-line">{card.line}</span>{card.metro}</p>}
+    {!row && <p class="ac-srcs">{card.codes.map((c) => <span class="ac-code">{c}</span>)}{card.codes.length > 1 && <span>pe {card.codes.length} site-uri</span>}</p>}
+  </div>
+</div>

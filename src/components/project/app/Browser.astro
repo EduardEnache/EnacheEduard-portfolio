@@ -1,0 +1,17 @@
+---
+/** Desktop screen shell: an AnunțulCasei page in a window, laid out on an 800 unit wide canvas (1 unit = 1/800 of its width). */
+interface Props { label: string; theme?: 'dark'; active?: string; guest?: boolean; class?: string }
+const { label, theme, active, guest, class: cls } = Astro.props;
+---
+<div class:list={['scr', 'casa', cls]} data-theme={theme} role="img" aria-label={label} lang="ro">
+  <div class="pg">
+    <div class="pg-url"><span>anuntulcasei.ro</span></div>
+    <div class="pg-nav">
+      <b class="logo"><i></i>Anunțul<em>Casei</em></b>
+      {!guest && ['Caută', 'Căutările mele', 'Favorite'].map((n) => <span class:list={{ on: n === active }}>{n}</span>)}
+      <span class="pg-lang">RO</span>
+      {guest && <span class="pg-login">Intră</span>}
+    </div>
+    <slot />
+  </div>
+</div>

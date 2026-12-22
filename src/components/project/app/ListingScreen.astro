@@ -1,0 +1,44 @@
+---
+/** The listing page of the Titan flat, desktop. */
+import Browser from './Browser.astro';
+import { flat, sources, flatTitle, icon } from './data';
+interface Props { theme?: 'dark'; class?: string }
+const { theme, class: cls } = Astro.props;
+---
+<Browser theme={theme} class={cls} label={`AnunțulCasei listing page: ${flatTitle}, 105 000 €, down from 115 000 €, found on 8 sites.`}>
+  <div class="pg-crumbs">Acasă › București › Sectorul 3 › Titan › <b>Apartament 3 camere</b></div>
+  <div class="pg-gal">
+    <img src={flat.living.src} width={flat.living.width} height={flat.living.height} alt="" loading="lazy" decoding="async" />
+    <img src={flat.kitchen.src} width={flat.kitchen.width} height={flat.kitchen.height} alt="" loading="lazy" decoding="async" />
+    <img src={flat.bedroom.src} width={flat.bedroom.width} height={flat.bedroom.height} alt="" loading="lazy" decoding="async" />
+  </div>
+  <div class="pg-cols">
+    <div class="pg-main">
+      <div class="af-badges"><span class="af-chip pos">↓ 10 000 €</span><span class="af-chip">pe 8 site-uri</span></div>
+      <p class="pg-h1">{flatTitle}</p>
+      <p class="pg-loc">Titan, Sector 3</p>
+      <p class="pg-price"><b>105 000 €</b><span>1 750 €/m²</span><s>115 000 €</s></p>
+      <p class="pg-spec">60 m² · 3 camere · etaj 3 / 4 · 1963 · semidecomandat</p>
+      <div class="pg-metro"><span class="m1">M1</span><p><small>Cea mai apropiată stație</small>Costin Georgian · 16 min pe jos</p></div>
+      <div data-zone="chart">
+        <p class="pg-h2">Istoric preț</p>
+        <div class="pg-chart">
+          <svg viewBox="0 0 440 90" preserveAspectRatio="none"><path class="area" d="M0 18H220V68H440V90H0Z" /><path class="step" d="M0 18H220V68H440" /></svg>
+          <span style="top:3%">115 000 €</span><span style="top:80%">105 000 €</span>
+        </div>
+        <div class="pg-row"><span>19 dec. 2026</span><b>105 000 €</b><em>−10 000 €</em></div>
+        <div class="pg-row"><span>26 oct. 2026</span><b>115 000 €</b><span>Primul preț</span></div>
+      </div>
+    </div>
+    <div class="pg-aside" data-zone="list">
+      <p class="eyebrow">Disponibil pe</p>
+      {sources.map((s, i) => (
+        <div class:list={['pg-src', { dear: s.dear }]}>
+          <span class="code">{s.code}</span>
+          <p>{s.name}<small>{s.price}</small></p>
+          <span class:list={['pg-go', { first: i === 0 }]}><svg viewBox="0 0 24 24"><path d={icon.out} /></svg></span>
+        </div>
+      ))}
+    </div>
+  </div>
+</Browser>

@@ -64,6 +64,8 @@ html[data-vt=open] .has-motion .p-frame .emblem .st * { animation: none; }
 /* story: one rail, scenes alternate sides */
 .p-story { padding-block: var(--space-6) 0; }
 .story { position: relative; display: grid; row-gap: var(--space-6); }
+/* text-only story: the gap meant for screenshots would read as empty */
+.story:not(:has(.shot)) { row-gap: var(--space-4); }
 .rail { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--accent); transform-origin: top; }
 .scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
 .scene::before { content: ''; position: absolute; left: 50%; top: 4px; width: 9px; height: 9px; margin-left: -4.5px; background: var(--accent); }

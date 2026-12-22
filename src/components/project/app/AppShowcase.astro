@@ -1,0 +1,146 @@
+---
+/**
+ * "Inside the app", AnunțulCasei's page only: eight frames of the product drawn in HTML. Static markup is the finished
+ * state; scripts/scenes/app-showcase.ts adds light reveals, the map's drawn area and the light-to-dark sweep
+ * (app-frame.ts has frame 5). The CSS is inlined here so the other project pages don't carry it.
+ */
+import css from './app.css?inline';
+import listing from './listing.css?inline';
+import FrameHead from './FrameHead.astro';
+import Cover from './Cover.astro';
+import Listing from './Listing.astro';
+import HomeScreen from './HomeScreen.astro';
+import SearchScreen from './SearchScreen.astro';
+import PricesScreen from './PricesScreen.astro';
+import MapView from './MapView.astro';
+import Phone from './Phone.astro';
+import Card from './Card.astro';
+import Newest from './Newest.astro';
+import Filters from './Filters.astro';
+import Telegram from './Telegram.astro';
+import SavedSearch from './SavedSearch.astro';
+import PriceTables from './PriceTables.astro';
+import Board from './Board.astro';
+import { cards, types, chips, prices, DESK_ZONE, PHONE_ZONE } from './data';
+
+const note = 'Real listing data. Stand-in photos.';
+const credit = 'OpenFreeMap · © OpenStreetMap';
+// median per m² from the captured tables; every bar starts at zero
+const perM2 = (v: string) => Number(v.split('€')[0].replace(/\D/g, ''));
+const bars = [prices[1], prices[2]];
+const max = Math.max(...bars.flatMap((t) => t.rows.map((r) => perM2(r[3]))));
+---
+<style is:inline set:html={css + listing}></style>
+
+<Cover />
+
+<section class="sc f-home wrap" aria-labelledby="hm-h" data-scene="app-rise">
+  <div class="f-home-side">
+    <div data-rise><FrameHead id="hm-h" title="One place to look" text="The home page puts search and the newest listings first." /></div>
+    <div class="casa" lang="ro" data-rise><Newest /></div>
+  </div>
+  <figure data-rise>
+    <HomeScreen />
+    <Phone label="AnunțulCasei home page on a phone: all for-sale listings in one place, property type tabs and a search box.">
+      <div class="pn-pad">
+        <p class="hm-h1">Toate anunțurile de vânzare, într-un singur loc.</p>
+        <p class="hm-lead">Case, apartamente și terenuri din București și Ilfov, de pe toate site-urile mari.</p>
+        <div class="ac-tabs">{types.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}</div>
+        <div class="ac-search"><p>Zonă, stradă, metrou…</p><span class="ac-btn">Caută</span></div>
+        <Card card={cards[0]} />
+      </div>
+    </Phone>
+  </figure>
+</section>
+
+<section class="sc f-search wrap" aria-labelledby="se-h" data-scene="app-rise">
+  <div data-rise><FrameHead id="se-h" title="Search that narrows fast" text="Filter by price, sector, rooms and metro, on a desktop or a phone." /></div>
+  <figure>
+    <SearchScreen />
+    <Phone label="AnunțulCasei search results on a phone, with price, room and metro chips." tab="Caută">
+      <div class="pn-pad">
+        <div class="se-chips">{chips.slice(8).concat(chips.slice(4, 7)).map((c) => <span class="ac-pill">{c}</span>)}</div>
+        <p><b>62 450</b> de anunțuri</p>
+        <Card card={cards[2]} />
+        <Card card={cards[1]} />
+      </div>
+    </Phone>
+    <div class="casa" lang="ro" data-rise><Filters /></div>
+    <figcaption class="mono">{note}</figcaption>
+  </figure>
+</section>
+
+<section class="sc f-map" aria-labelledby="mp-h" data-scene="app-map">
+  <div class="f-map-stage">
+    <FrameHead id="mp-h" title="Draw where you want to live" text="Draw an area on the map and only the listings inside it stay." />
+    <figure>
+      <div class="f-map-crop casa" lang="ro">
+        <div class="f-map-art" role="img" aria-label="Map of Bucharest with metro lines, price pins and a drawn area in the east.">
+          <MapView zone={DESK_ZONE} />
+        </div>
+        <div class="f-map-tool" aria-hidden="true"><span>Metrou</span><span class="on">Desenează zona</span></div>
+        <span class="mp-credit">{credit}</span>
+      </div>
+      <Phone class="f-map-phone" label="AnunțulCasei map on a phone with a drawn area." tab="Hartă">
+        <MapView small zone={PHONE_ZONE} />
+        <span class="mp-credit">{credit}</span>
+      </Phone>
+    </figure>
+  </div>
+</section>
+
+<Listing />
+
+<section class="sc f-alerts wrap" aria-labelledby="al-h" data-scene="app-alerts">
+  <div data-rise><FrameHead id="al-h" title="Told when it gets cheaper" text="A saved search sends you a Telegram message when a listing appears or its price drops." /></div>
+  <div class="f-alerts-saved casa" lang="ro" data-rise>
+    <SavedSearch />
+    <i class="f-alerts-wire" aria-hidden="true"></i>
+  </div>
+  <div class="tg-frame casa" lang="ro" role="img" aria-label="Telegram message from AnunțulCasei: price down from 115 000 € to 105 000 € for the Titan flat, with a button for each of the eight sites." data-rise>
+    <Telegram />
+  </div>
+</section>
+
+<section class="sc f-prices wrap" aria-labelledby="pr-h" data-scene="app-prices">
+  <div data-rise><FrameHead id="pr-h" title="What a neighbourhood asks" text="Each area has a page of median asking prices, worked out from its active listings." /></div>
+  <div class="f-prices-body">
+    <div class="pz" lang="ro">
+      <div data-rise>
+        <p class="pz-big">119 000 €</p>
+        <p>prețul median al unui apartament în Titan</p>
+      </div>
+      {bars.map((t) => (
+        <div>
+          <h3>Median pe m² · {t.head === 'Camere' ? 'după camere' : 'după anul construcției'}</h3>
+          <ul>
+            {t.rows.map((r) => (
+              <li>
+                <span>{r[0]}</span><span><i style={`width:${((perM2(r[3]) / max) * 100).toFixed(1)}%`}></i></span><b>{r[3].replace('/m²', '')}</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="pz-axis">Bars start at zero. Asking prices, not sale prices.</p>
+    </div>
+    <PricesScreen />
+    <Phone label="AnunțulCasei price page for Titan on a phone.">
+      <div class="pn-pad"><PriceTables /></div>
+    </Phone>
+  </div>
+</section>
+
+<section class="sc f-system wrap" aria-labelledby="ds-h" data-scene="app-system">
+  <FrameHead id="ds-h" title="One system, day and night" text="The same colours, type and components carry the whole app into dark mode." />
+  <div class="f-system-stack" lang="ro">
+    <Board />
+    <Board theme="dark" />
+    <div class="f-system-sweep" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  import { later } from '../../../scripts/idle';
+  later(() => import('../../../scripts/scenes/app-showcase'));
+</script>
