@@ -123,7 +123,8 @@
 .se-top { display: flex; flex-direction: column; gap: calc(9 * var(--u)); padding: calc(11 * var(--u)) calc(20 * var(--u)); border-bottom: 1px solid var(--bd); }
 .se-row { display: flex; align-items: center; gap: calc(22 * var(--u)); }
 .se-row .ac-search { flex: 1; }
-.se-chips { display: flex; gap: calc(5 * var(--u)); overflow: hidden; font-size: calc(10.5 * var(--u)); }
+.se-chips { display: flex; gap: calc(4 * var(--u)); overflow: hidden; font-size: calc(9.2 * var(--u)); }
+.se-chips .ac-pill { padding-inline: 0.7em; }
 .se-body { display: grid; grid-template-columns: calc(172 * var(--u)) minmax(0, 1fr); gap: calc(16 * var(--u)); padding: calc(14 * var(--u)) calc(20 * var(--u)); }
 .se-body .ac-filters { font-size: calc(11 * var(--u)); align-self: start; }
 .se-head { display: flex; align-items: center; gap: calc(8 * var(--u)); font-size: calc(11 * var(--u)); margin-bottom: calc(12 * var(--u)); }
