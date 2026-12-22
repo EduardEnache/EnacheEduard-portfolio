@@ -25,14 +25,14 @@ numbers:
   - { value: 3071, label: "listings re-sectored in one pass" }
 story:
   - label: Problem
-    title: "The same flat on four sites, at four prices"
+    title: "The same flat on eight sites, at two prices"
     text: "Looking for an apartment in Bucharest means opening several portals and spotting the same listing again under a different price and different photos. I built a free search for sale listings in Bucharest and Ilfov that reads eight portals and shows each property once."
   - label: How it works
     title: "One schema for eight sources"
     text: "Each portal has its own crawler, polite and rate-limited, that turns the page or API into one listing format and keeps the raw payload next to it. PostgreSQL with PostGIS stores them, Meilisearch serves search, and a worker matches every new or cheaper listing against saved searches and sends a Telegram or push alert."
   - label: The hard part
     title: "Deciding what counts as the same property"
-    text: "Deduplication compares location, area, rooms, floor, price and photo hashes, and I only accepted it after it reached 95% precision on a labelled set of pairs. Seller-picked sectors turned out to be wrong often, so I derived the sector from map polygons, ran the fix as a dry run first, and then corrected 3,071 stored listings. When one portal put a captcha in front of its pages I stopped crawling it rather than working around it; its ads now come from a sister site that is open to crawlers."
+    text: "Deduplication compares location, area, rooms, floor, price and photo hashes, and I only accepted it after it reached 95% precision on a labelled set of pairs. Seller-picked sectors turned out to be wrong often, so I derived the sector from map polygons, ran the fix as a dry run first, and then corrected 3,071 stored listings."
   - label: Result
     title: "Public, tested and watched"
     text: "The site is live at anuntulcasei.ro with open sign-up, 977 generated landing pages and a Lighthouse SEO score of 92. The API and crawlers have more than 1,300 automated tests, a load test stayed comfortable at 100 simulated users, and a nightly report and a Grafana dashboard tell me what the crawlers and visitors did."

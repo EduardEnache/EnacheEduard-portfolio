@@ -184,7 +184,7 @@
 .pn .ac-tabs span { padding-inline: 0.5em; }
 .pn .se-chips { flex: none; font-size: 0.88em; }
 .pn-pad .ac-card { flex: none; }
-.pn .ac-tablewrap { font-size: max(12px, 0.84em); }
+.f-prices .pn .ac-tablewrap { font-size: max(12px, 0.84em); }
 .pn .ac-tablewrap + .ac-tablewrap { margin-top: 0.4em; }
 .pn .ac-table { padding-inline: 0.6em; }
 .pn .ac-tr { gap: 0.4em; }
@@ -267,19 +267,21 @@
 
 .tg-frame { border-radius: 38px; border: 6px solid var(--water-600); overflow: hidden; background: var(--bg3); }
 .tg { font-size: clamp(14px, 1.1vw, 16px); }
-.tg-top { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; background: var(--bg2); border-bottom: 1px solid var(--bd); }
-.tg-top i { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 50% 66%, var(--bg2) 0 14%, transparent 16%), var(--acc); }
+/* em throughout, so the cover's miniature keeps its proportions */
+.tg-top { display: flex; align-items: center; gap: 0.7em; padding: 1.15em 1.15em 0.85em; background: var(--bg2); border-bottom: 1px solid var(--bd); }
+.tg-top i { width: 2.6em; height: 2.6em; border-radius: 50%; background: radial-gradient(circle at 50% 66%, var(--bg2) 0 14%, transparent 16%), var(--acc); }
 .tg-top small { display: block; font-weight: 400; color: var(--tx3); font-size: max(12px, 0.86em); }
-.tg-chat { padding: 12px 10px 16px; }
-.tg-msg { border-radius: 14px; overflow: hidden; background: var(--bg2); }
+.tg-chat { padding: 0.85em 0.7em 1.15em; }
+.tg-msg { border-radius: 1em; overflow: hidden; background: var(--bg2); }
 .tg-msg img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.tg-msg p { padding: 10px 12px 12px; line-height: 1.45; }
-.tg-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.tg-msg p { padding: 0.7em 0.85em 0.85em; line-height: 1.45; }
+.tg-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3em; margin-top: 0.3em; }
 .tg-keys span { padding: 0.6em 0.3em; border-radius: 0.6em; background: var(--bg2); color: var(--acc-fg); font-weight: 600; font-size: max(12px, 0.86em); text-align: center; white-space: nowrap; }
 .tg-keys span.wide { grid-column: 1 / -1; font-size: max(12px, 0.96em); }
 /* on the cover the phone is a picture: scale its text with it */
 .cv .tg { font-size: 4.3cqw; }
 .cv .tg-top small, .cv .tg-keys span { font-size: 0.86em; }
+.cv .tg-keys span.wide { font-size: 0.96em; }
 
 /* ---------- 7. prices: the medians drawn, then the page they come from ---------- */
 .f-prices .sc-head { text-align: center; }
@@ -364,10 +366,11 @@
   .f-prices .sc-head p { margin-left: 0; }
   .f-prices .pframe { align-self: center; order: -1; }
   /* detail text never under 12px on a phone */
-  .sc .pn-top span, .sc .pn-tabs, .sc .ac-new, .sc .ac-line, .sc .ac-code, .sc .se-chips, .sc .pn .ac-tabs { font-size: max(12px, 0.86em); }
-  .sc .se-chips .ac-pill { font-size: inherit; }
-  .sc .pn .ac-tabs { gap: 0; }
-  .sc .pn .ac-tabs span { padding-inline: 0.3em; }
+  /* never on the cover: its miniatures are pictures and keep true proportions */
+  .sc:not(.cv) :is(.pn-top span, .pn-tabs, .ac-new, .ac-line, .ac-code, .se-chips, .pn .ac-tabs) { font-size: max(12px, 0.86em); }
+  .sc:not(.cv) .se-chips .ac-pill { font-size: inherit; }
+  .sc:not(.cv) .pn .ac-tabs { gap: 0; }
+  .sc:not(.cv) .pn .ac-tabs span { padding-inline: 0.3em; }
   .ds { grid-template-columns: 1fr; gap: var(--space-3); padding: 20px; font-size: 14px; }
   .ds-colors ul { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .ds-colors li { grid-template-columns: 2em 1fr; }
