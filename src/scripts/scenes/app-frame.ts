@@ -1,11 +1,12 @@
-/** "Inside the app": wide screens pin and scrub (eight ads merge into the listing, the source list settles, the price line draws); narrow ones reveal in place. Without motion the server markup is already the final state. */
+/** "Inside the app": wide screens pin and scrub (eight ads merge into the listing, the source list settles, the price line draws); narrow ones run the same merge in a sticky box, without a pin, and reveal the details in place. Without motion the server markup is already the final state. */
 import { scene, mm, conditions, gsap, ScrollTrigger } from '../motion';
 import { dur, ease, stagger } from './tokens';
 
-const PIN = '(min-width: 900px) and (min-height: 600px)'; // width: keep equal to the breakpoint in app-frame.css
+const PIN = '(min-width: 900px) and (min-height: 600px)'; // width: keep equal to the breakpoint in listing.css
+const MERGE = '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 899px)'; // keep equal to listing.css
 
 scene('app-frame', (el) => {
-  mm.add({ motion: conditions.motion, pin: PIN }, (ctx) => {
+  mm.add({ motion: conditions.motion, pin: PIN, merge: MERGE }, (ctx) => {
     if (!ctx.conditions?.motion) return;
     const $ = <T extends Element = HTMLElement>(s: string) => el.querySelector<T>(s)!;
     const $$ = (s: string) => [...el.querySelectorAll<HTMLElement>(s)];
@@ -19,7 +20,7 @@ scene('app-frame', (el) => {
       const tide = ease('tide');
       const fig = $('.af-fig'), list = $('.af-list'), chart = $('.af-chart');
       // the script loads late: whatever the visitor is already looking at stays put
-      if (below(fig)) gsap.from(fig, { opacity: 0, y: 24, duration: dur('reveal'), ease: tide, ...once(fig) });
+      if (!ctx.conditions.merge && below(fig)) gsap.from(fig, { opacity: 0, y: 24, duration: dur('reveal'), ease: tide, ...once(fig) });
       if (below(list)) gsap.timeline(once(list))
         .from(rows, { opacity: 0, x: -16, duration: dur('ui'), ease: tide, stagger: stagger() })
         .from(line, { scaleX: 0, duration: dur('reveal'), ease: tide }, '-=0.3')
@@ -27,7 +28,32 @@ scene('app-frame', (el) => {
       if (below(chart)) gsap.timeline(once(chart))
         .fromTo(draw, hidden, { ...shown, duration: dur('scene'), ease: 'power1.inOut' })
         .from(dots, { scale: 0, duration: dur('ui'), ease: tide, stagger: 0.6 }, 0);
-      return;
+      if (!ctx.conditions.merge) return;
+
+      // no `below` guard: the script adds no height (CSS reserved the track), so a reload mid-section just lands on the right frame
+      el.classList.add('is-merge');
+      const track = $('.af-track'), hold = $('.af-hold'), ads = $$('.ad');
+      const x = (_: number, a: HTMLElement) => a.parentElement!.clientWidth / 2 - (a.offsetLeft + a.offsetWidth / 2);
+      const y = (_: number, a: HTMLElement) => a.parentElement!.clientHeight / 2 - (a.offsetTop + a.offsetHeight / 2);
+      const stuckAt = () => {
+        hold.style.setProperty('--hh', `${hold.offsetHeight}px`);
+        return parseFloat(getComputedStyle(hold).top);
+      };
+      gsap.set(ads, { rotation: (_: number, a: HTMLElement) => Number(a.dataset.r) });
+      // 10 units = the track the box is stuck for; the ads wait a moment, the listing is complete at 5.4 and holds for the rest
+      gsap.timeline({
+        defaults: { ease: 'power2.inOut' },
+        scrollTrigger: { trigger: track, start: () => `top ${stuckAt()}px`, end: () => `+=${track.offsetHeight - hold.offsetHeight}`, scrub: dur('ui'), invalidateOnRefresh: true },
+      })
+        .to(ads, { x, y, rotation: (i: number) => (i - 3.5) * 2.4, duration: 2.4, stagger: 0.08 }, 0.8)
+        .fromTo($('.af-phone'), { opacity: 0, scale: 0.47 }, { opacity: 1, scale: 1, duration: 1.6 }, 3.8)
+        .to(ads, { opacity: 0, scale: 1.5, duration: 0.7 }, 4)
+        .set({}, {}, 10);
+
+      return () => {
+        el.classList.remove('is-merge');
+        hold.style.removeProperty('--hh');
+      };
     }
 
     // pinning adds height above the rest of the page: never do that under a visitor who is already here

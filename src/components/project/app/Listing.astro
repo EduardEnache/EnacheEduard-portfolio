@@ -2,7 +2,7 @@
 /**
  * Frame 5: one listing that eight portals carry. The static markup is the finished composition (listing screen + the two
  * enlarged details), complete without JS and with reduced motion. scripts/scenes/app-frame.ts adds `.is-armed` on wide
- * screens (pinned, scrubbed: eight ads merge into the listing) and reveals on narrow ones.
+ * screens (pinned, scrubbed: eight ads merge into the listing) and `.is-merge` on narrow ones (the same merge in a sticky box).
  */
 import ListingScreen from './ListingScreen.astro';
 import { flat, sources, flatTitle as heading, icon } from './data';
@@ -24,6 +24,9 @@ const out = icon.out;
   </header>
 
   <div class="af-stage casa">
+    {/* display: contents on wide screens; narrow ones use them as the scroll track and the box that sticks in it */}
+    <div class="af-track">
+    <div class="af-hold">
     <figure class="af-fig">
       <ListingScreen class="af-screen" />
 
@@ -51,6 +54,20 @@ const out = icon.out;
       </div>
       <figcaption class="mono">Real listing data. Stand-in photos.</figcaption>
     </figure>
+
+    {/* the eight loose ads exist only for the two merge scenes */}
+    <div class="af-ads" aria-hidden="true" lang="ro">
+      {ads.map(([n, x, y, r, photo], i) => (
+        <div class="ad" style={`--x:${x}%;--y:${y}%;--c:${i % 2};--l:${i >> 1};--c4:${i % 4};--l4:${i >> 2}`} data-r={r}>
+          <img src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
+          <p class="who"><span class="code">{sources[n].code}</span>{sources[n].name}</p>
+          <p class="sum">{sources[n].price}</p>
+          <p class="meta">3 camere · 60 m² · Titan</p>
+        </div>
+      ))}
+    </div>
+    </div>
+    </div>
 
     <div class="af-details" lang="ro">
       <div class="af-card af-list" data-detail="list">
@@ -90,17 +107,6 @@ const out = icon.out;
       </div>
     </div>
 
-    {/* the eight loose ads exist only for the pinned scene */}
-    <div class="af-ads" aria-hidden="true" lang="ro">
-      {ads.map(([n, x, y, r, photo]) => (
-        <div class="ad" style={`left:${x}%;top:${y}%`} data-r={r}>
-          <img src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
-          <p class="who"><span class="code">{sources[n].code}</span>{sources[n].name}</p>
-          <p class="sum">{sources[n].price}</p>
-          <p class="meta">3 camere · 60 m² · Titan</p>
-        </div>
-      ))}
-    </div>
   </div>
 </section>
 <script>

@@ -12,6 +12,7 @@
 .af-fig { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); min-height: 0; }
 .af-fig figcaption { text-transform: none; letter-spacing: 0.02em; }
 .af-phone, .af-ads { display: none; }
+.af-track, .af-hold { display: contents; }
 
 /* desktop listing (shell: app.css) */
 .af-screen.scr { flex: 1; min-height: 0; aspect-ratio: auto; }
@@ -90,8 +91,8 @@
 .hist em { font-style: normal; font-weight: 600; color: var(--pos); }
 @container (max-height: 640px) { .af-chart .axis { display: none; } .af-chart .plot { margin-bottom: 8px; } }
 
-/* loose ads (pinned scene only) */
-.ad { position: absolute; width: 22%; padding: 8px 8px 12px; border-radius: var(--radius-card); background: var(--bg2); color: var(--tx); box-shadow: 0 18px 40px rgb(0 0 0 / 0.34); }
+/* loose ads (the two merge scenes only) */
+.ad { position: absolute; left: var(--x); top: var(--y); width: 22%; padding: 8px 8px 12px; border-radius: var(--radius-card); background: var(--bg2); color: var(--tx); box-shadow: 0 18px 40px rgb(0 0 0 / 0.34); }
 .ad img { width: 100%; height: calc(var(--sh) * 0.17); object-fit: cover; border-radius: 6px; }
 .ad p { padding-inline: 6px; }
 .ad .who { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 500; white-space: nowrap; }
@@ -107,6 +108,8 @@
 /* narrow: phone screen, then the details stacked */
 @media (max-width: 899px) {
   .af-stage { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); height: auto; }
+  .af-track, .af-hold { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .af-hold { position: relative; }
   .af-fig { width: 100%; max-width: 380px; }
   .af-screen.scr { display: none; }
   .af-phone { display: block; container-type: inline-size; overflow: hidden; border-radius: 30px; border: 6px solid var(--water-600); background: var(--bg); color: var(--tx); }
@@ -143,4 +146,34 @@
 @media (max-width: 899px) {
   .af .ph { font-size: max(13.6px, 15 * var(--u)); }
   .af .ph :is(.af-chip, .m1, .pg-metro small, .ph-bar small, .ph-bar > span) { font-size: max(12px, 0.88em); }
+}
+
+/* narrow merge: the listing sticks centred for a short track while the eight ads gather into it (.is-merge, scripts/scenes/app-frame.ts).
+   Everything that takes space sits outside .is-merge, so the late script never moves the page. svh: the address bar never moves it either.
+   This query is repeated as MERGE in that script. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+  .af-track::after { content: ''; height: 75svh; }
+  .af-hold { position: sticky; top: max(6px, calc((100svh - var(--hh, 580px)) / 2)); }
+  .af .ph-photo { height: clamp(90px, calc(100svh - 400px), calc(210 * var(--u))); }
+  .af.is-merge .af-ads { display: block; position: absolute; inset: 0 0 24px; max-width: 440px; margin-inline: auto; pointer-events: none; }
+  .af.is-merge .ad { left: calc(var(--c) * 51% + var(--l) * 0.8%); top: calc(var(--l) * 25.4% + var(--c) * 2%); width: 46.5%; padding: 6px 6px 8px; box-shadow: 0 6px 14px rgb(0 0 0 / 0.26); will-change: transform, opacity; }
+  .af.is-merge .ad:first-child { z-index: 1; } /* the listing's own photo ends up on top of the stack */
+  .af.is-merge .ad img { height: 54px; }
+  .af.is-merge .ad p { padding-inline: 4px; }
+  .af.is-merge .ad .who { margin-top: 5px; font-size: 12px; }
+  .af.is-merge .ad .who .code { position: absolute; top: 10px; left: 10px; font-size: 12px; background: var(--bg2); }
+  .af.is-merge .ad .sum { margin-top: 0; font-size: 19px; }
+  .af.is-merge .ad .meta { display: none; }
+}
+/* a phone on its side is too short for an upright screen: photo beside the listing, ads four across */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 899px) and (orientation: landscape) and (max-height: 599px) {
+  .af-fig { max-width: 700px; }
+  .af .ph { --u: calc(50cqw / 360); display: grid; grid-template-columns: 1fr 1fr; }
+  .af .ph-photo { grid-row: span 2; height: auto; }
+  .af .ph-photo img { position: absolute; inset: 0; }
+  .af .ph-body { padding-block: calc(10 * var(--u)); }
+  .af .ph-bar { padding-bottom: calc(10 * var(--u)); }
+  .af.is-merge .af-ads { max-width: 700px; }
+  .af.is-merge .ad { left: calc(var(--c4) * 25.2% + var(--l4) * 0.8%); top: calc(var(--l4) * 50% + var(--c4) * 1.5%); width: 23.5%; }
+  .af.is-merge .ad img { height: 80px; }
 }
