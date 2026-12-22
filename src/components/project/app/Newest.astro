@@ -1,0 +1,14 @@
+---
+/** The home page's "newest apartments" box. */
+import { newest } from './data';
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<div class:list={['ac-new-box', cls]}>
+  <p class="ac-new-h"><i></i>Cele mai noi apartamente</p>
+  <ul>
+    {newest.map(([price, ppm, facts, from]) => (
+      <li><p><b>{price}</b> <span>{ppm}</span><small>{facts}</small></p><span>{from}</span></li>
+    ))}
+  </ul>
+</div>

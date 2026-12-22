@@ -1,0 +1,21 @@
+---
+/** The map view, desktop: result list on the left, Bucharest with metro lines and pins. */
+import Browser from './Browser.astro';
+import Card from './Card.astro';
+import MapView from './MapView.astro';
+import { types, cards, icon } from './data';
+interface Props { theme?: 'dark'; class?: string }
+const { theme, class: cls } = Astro.props;
+---
+<Browser theme={theme} class={cls} active="Caută" label="AnunțulCasei map view: a list of listings beside a map of Bucharest with metro lines and price pins.">
+  <div class="se-top">
+    <div class="se-row">
+      <div class="ac-tabs">{types.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}</div>
+      <div class="ac-search"><svg viewBox="0 0 24 24"><path d={icon.search} /></svg><p>Zonă, stradă, stație de metrou sau cuvânt cheie</p></div>
+    </div>
+  </div>
+  <div class="ms-body">
+    <div class="ms-list"><p><b>62 450</b> de anunțuri</p>{cards.slice(0, 3).map((c) => <Card card={c} row />)}</div>
+    <div class="ms-map"><MapView theme={theme} /><span class="mp-credit">OpenFreeMap · © OpenStreetMap</span></div>
+  </div>
+</Browser>

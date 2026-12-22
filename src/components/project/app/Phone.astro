@@ -1,0 +1,14 @@
+---
+/** Phone screen shell on a 360 unit wide canvas: the app's top bar, the page, the bottom tabs. */
+import { icon } from './data';
+interface Props { label: string; tab?: string; theme?: 'dark'; bare?: boolean; class?: string }
+const { label, tab, theme, bare, class: cls } = Astro.props;
+const tabs = [['Caută', icon.search], ['Hartă', icon.map], ['Căutări', icon.book], ['Alerte', icon.bell], ['Favorite', icon.heart]];
+---
+<div class:list={['pframe', 'casa', cls]} data-theme={theme} role="img" aria-label={label} lang="ro">
+  <div class="ph pn">
+    {!bare && <p class="pn-top"><b class="logo"><i></i>Anunțul<em>Casei</em></b><span>RO</span><svg viewBox="0 0 24 24"><path d={icon.moon} /></svg></p>}
+    <div class="pn-page"><slot /></div>
+    {tab && <p class="pn-tabs">{tabs.map(([n, d]) => <span class:list={{ on: n === tab }}><svg viewBox="0 0 24 24"><path d={d} /></svg>{n}</span>)}</p>}
+  </div>
+</div>

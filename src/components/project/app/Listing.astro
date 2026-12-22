@@ -1,0 +1,109 @@
+---
+/**
+ * Frame 5: one listing that eight portals carry. The static markup is the finished composition (listing screen + the two
+ * enlarged details), complete without JS and with reduced motion. scripts/scenes/app-frame.ts adds `.is-armed` on wide
+ * screens (pinned, scrubbed: eight ads merge into the listing) and reveals on narrow ones.
+ */
+import ListingScreen from './ListingScreen.astro';
+import { flat, sources, flatTitle as heading, icon } from './data';
+
+const { living, kitchen, bedroom } = flat;
+// the eight loose ads: [index into sources, left %, top %, tilt, photo]; the two dearer ones are kept apart
+const ads = [
+  [0, 0, 3, -3, living], [6, 26, 10, 2, kitchen], [1, 52, 1, -1.5, bedroom], [4, 78, 8, 3, living],
+  [7, 3, 55, 2.5, bedroom], [2, 28, 61, -2, living], [3, 53, 53, 1.5, kitchen], [5, 77, 59, -2.5, bedroom],
+] as const;
+const spec = '60 m² · 3 camere · etaj 3 / 4 · 1963 · semidecomandat';
+const label = `AnunțulCasei listing page on a phone: ${heading}, 105 000 €, down from 115 000 €, found on 8 sites.`;
+const out = icon.out;
+---
+<section class="af wrap" aria-labelledby="af-h" data-scene="app-frame">
+  <header class="af-head">
+    <h2 id="af-h">Eight ads, one flat</h2>
+    <p class="af-caption">The same flat is listed on eight sites. AnunțulCasei shows it once and keeps every price.</p>
+  </header>
+
+  <div class="af-stage casa">
+    <figure class="af-fig">
+      <ListingScreen class="af-screen" />
+
+      {/* phone layout of the same page, on a 360 unit wide canvas */}
+      <div class="af-phone" role="img" aria-label={label} lang="ro">
+        <div class="ph">
+          <div class="ph-photo">
+            <img src={living.src} width="1100" height="825" alt="" loading="lazy" decoding="async" />
+            <span class="ph-btn l"><svg viewBox="0 0 24 24"><path d={icon.back} /></svg></span>
+            <span class="ph-btn r"><svg viewBox="0 0 24 24"><path d={icon.heart} /></svg></span>
+          </div>
+          <div class="ph-body">
+            <div class="af-badges"><span class="af-chip pos">↓ 10 000 €</span><span class="af-chip">pe 8 site-uri</span></div>
+            <p class="pg-h1">{heading}</p>
+            <p class="pg-loc">Titan, Sector 3</p>
+            <p class="pg-price"><b>105 000 €</b><span>1 750 €/m²</span><s>115 000 €</s></p>
+            <p class="pg-spec">{spec}</p>
+            <div class="pg-metro"><span class="m1">M1</span><p><small>Cea mai apropiată stație</small>Costin Georgian · 16 min pe jos</p></div>
+          </div>
+          <div class="ph-bar">
+            <p><b>105 000 €</b><small>1 750 €/m² · +7 site-uri</small></p>
+            <span>Vezi pe homezz.ro <svg viewBox="0 0 24 24"><path d={out} /></svg></span>
+          </div>
+        </div>
+      </div>
+      <figcaption class="mono">Real listing data. Stand-in photos.</figcaption>
+    </figure>
+
+    <div class="af-details" lang="ro">
+      <div class="af-card af-list" data-detail="list">
+        <h3 class="eyebrow">Disponibil pe</h3>
+        <ul>
+          {sources.map((s, i) => (
+            <>
+              {s.dear && !sources[i - 1].dear && (
+                <li class="af-split" lang="en"><i aria-hidden="true"></i><span>2 sites still ask €10 000 more</span></li>
+              )}
+              <li class:list={['af-src', { dear: s.dear }]}>
+                <span class="code" aria-hidden="true">{s.code}</span>
+                <p><b>{s.name}</b><span>{s.price}</span></p>
+                <span class:list={['go', { first: i === 0 }]} aria-hidden="true">Vezi<em> pe {s.name}</em><svg viewBox="0 0 24 24"><path d={out} /></svg></span>
+              </li>
+            </>
+          ))}
+        </ul>
+      </div>
+
+      <div class="af-card af-chart" data-detail="chart">
+        <h3>Istoric preț</h3>
+        <div class="plot" aria-hidden="true">
+          <span class="y hi">115 000 €</span><span class="y lo">105 000 €</span>
+          <div class="draw">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path class="lines" d="M0 14H100M0 50H100M0 86H100" /><path class="area" d="M0 14H50V86H100V100H0Z" /><path class="step" d="M0 14H50V86H100" />
+            </svg>
+          </div>
+          <i class="pt" style="left:0;top:14%"></i><i class="pt" style="left:50%;top:86%"></i>
+        </div>
+        <div class="axis" aria-hidden="true"><span>26 oct. 2026</span><span>azi</span></div>
+        <ul class="hist">
+          <li><span>19 dec. 2026</span><b>105 000 €</b><em>−10 000 €</em></li>
+          <li><span>26 oct. 2026</span><b>115 000 €</b><span>Primul preț</span></li>
+        </ul>
+      </div>
+    </div>
+
+    {/* the eight loose ads exist only for the pinned scene */}
+    <div class="af-ads" aria-hidden="true" lang="ro">
+      {ads.map(([n, x, y, r, photo]) => (
+        <div class="ad" style={`left:${x}%;top:${y}%`} data-r={r}>
+          <img src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
+          <p class="who"><span class="code">{sources[n].code}</span>{sources[n].name}</p>
+          <p class="sum">{sources[n].price}</p>
+          <p class="meta">3 camere · 60 m² · Titan</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  import { later } from '../../../scripts/idle';
+  later(() => import('../../../scripts/scenes/app-frame'));
+</script>

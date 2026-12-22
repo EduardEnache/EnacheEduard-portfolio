@@ -1,0 +1,25 @@
+---
+/** The alert as the bot sends it (api/app/alerts/messages.py): photo, caption lines, one button per source. */
+import { flat, sources } from './data';
+---
+<div class="tg">
+  <p class="tg-top"><i></i><b>AnunțulCasei<small>bot</small></b></p>
+  <div class="tg-chat">
+    <div class="tg-msg">
+      <img src={flat.living.src} width={flat.living.width} height={flat.living.height} alt="" loading="lazy" decoding="async" />
+      <p>
+        <b>Preț scăzut: 115 000 € → 105 000 €</b><br />
+        <b>105 000 €</b> · 1 750 €/m²<br />
+        3 cam. · 60 m² · et. 3/4<br />
+        Titan, Sectorul 3<br />
+        Metrou Costin Georgian · 16 min pe jos<br />
+        Căutare: <i>3 cam., Titan</i><br />
+        Pe 8 site-uri
+      </p>
+    </div>
+    <div class="tg-keys">
+      <span class="wide">Vezi în AnunțulCasei</span>
+      {sources.map((s) => <span>Vezi pe {s.name}</span>)}
+    </div>
+  </div>
+</div>

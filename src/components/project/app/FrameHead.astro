@@ -1,0 +1,9 @@
+---
+/** A frame's title and its one sentence. */
+interface Props { id: string; title: string; text: string }
+const { id, title, text } = Astro.props;
+---
+<header class="sc-head">
+  <h2 id={id}>{title}</h2>
+  <p>{text}</p>
+</header>

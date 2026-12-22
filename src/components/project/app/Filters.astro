@@ -1,0 +1,24 @@
+---
+/** The search filter panel: sectors, the metro switch and the price histogram. */
+import { sectors, hist } from './data';
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<div class:list={['ac-filters', cls]}>
+  <p class="ac-filters-h"><b>Filtre</b><span>Resetează</span></p>
+  <div class="ac-group">
+    <p class="eyebrow">Locație</p>
+    <div class="ac-wrap">{sectors.map((s) => <span class:list={['ac-pill', { on: s === 'Sector 3' }]}>{s}</span>)}</div>
+    <p class="ac-link">Desenează o zonă pe hartă →</p>
+  </div>
+  <div class="ac-group">
+    <p class="eyebrow">Metrou</p>
+    <p class="ac-switch">Aproape de metrou<i class="on"></i></p>
+  </div>
+  <div class="ac-group">
+    <p class="eyebrow">Preț</p>
+    <div class="ac-hist">{hist.map((h) => <span style={`height:${Math.round((h / 44) * 100)}%`}></span>)}</div>
+    <i class="ac-range"></i>
+    <div class="ac-inputs"><span>de la <em>60 000</em></span><span>până la <em>400 000</em></span></div>
+  </div>
+</div>

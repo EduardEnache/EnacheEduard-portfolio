@@ -1,0 +1,30 @@
+---
+/** The search page, desktop: tabs, quick chips, filter panel and the result cards. */
+import Browser from './Browser.astro';
+import Card from './Card.astro';
+import Filters from './Filters.astro';
+import { types, chips, cards, icon } from './data';
+interface Props { theme?: 'dark'; class?: string }
+const { theme, class: cls } = Astro.props;
+---
+<Browser theme={theme} class={cls} active="Caută" label="AnunțulCasei search page: price, room and metro filters beside result cards with their source sites.">
+  <div class="se-top">
+    <div class="se-row">
+      <div class="ac-tabs">{types.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}</div>
+      <div class="ac-search"><svg viewBox="0 0 24 24"><path d={icon.search} /></svg><p>Zonă, stradă, stație de metrou sau cuvânt cheie</p></div>
+    </div>
+    <div class="se-chips">{chips.map((c) => <span class="ac-pill">{c}</span>)}</div>
+  </div>
+  <div class="se-body">
+    <Filters />
+    <div>
+      <div class="se-head">
+        <p><b>62 450</b> de anunțuri<small><i></i>București și Ilfov · 8 surse</small></p>
+        <span class="se-sel">Cele mai noi</span>
+        <span class="ac-seg"><span>Listă</span><span class="on">Grilă</span><span>Hartă</span></span>
+        <span class="ac-save"><svg viewBox="0 0 24 24"><path d={icon.bell} /></svg>Salvează căutarea</span>
+      </div>
+      <div class="se-grid">{cards.slice(0, 3).map((c) => <Card card={c} />)}</div>
+    </div>
+  </div>
+</Browser>

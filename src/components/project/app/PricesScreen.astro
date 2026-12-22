@@ -1,0 +1,17 @@
+---
+/** The area price page for Titan, desktop. */
+import Browser from './Browser.astro';
+import PriceTables from './PriceTables.astro';
+import { pricesIntro, pricesNote } from './data';
+interface Props { theme?: 'dark'; class?: string }
+const { theme, class: cls } = Astro.props;
+---
+<Browser theme={theme} class={cls} label="AnunțulCasei price page for the Titan area: median asking prices by property type, rooms and building age.">
+  <div class="pc">
+    <p class="pc-crumbs">Acasă › Prețuri › București › Sectorul 3 › <b>Titan</b></p>
+    <p class="pc-h1">Prețul apartamentelor în zona Titan</p>
+    <p class="pc-intro">{pricesIntro}</p>
+    <PriceTables />
+    <p class="pc-note">{pricesNote}</p>
+  </div>
+</Browser>

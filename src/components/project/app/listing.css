@@ -1,40 +1,21 @@
-/* "Inside the app" frame. The heading is the portfolio's (dusk tokens); everything under .casa is AnunțulCasei's own light look.
-   The baseline is the finished composition; .is-armed (scripts/scenes/app-frame.ts) pins it and shows the loose ads. */
-@font-face { font-family: 'Geist AC'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(../../assets/fonts/geist-latin-ro.woff2) format('woff2-variations'); }
-
+/* Frame 5, "Eight ads, one flat". The baseline is the finished composition; .is-armed (scripts/scenes/app-frame.ts) pins it and shows the loose ads. */
 /* own ground: the hero's line lands here (infra.css styles .horizon for every project page) */
-.af { position: relative; padding-block: var(--space-6) 0; background: var(--ground); }
+.af { position: relative; padding-block: clamp(64px, 9vw, 140px) 0; background: var(--ground); }
 .af-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); }
 .af-head h2 { font-size: clamp(30px, 3.6vw, 56px); margin-top: var(--space-1); text-wrap: balance; }
 .af-caption { max-width: 36ch; color: var(--muted); line-height: 1.4; }
 
-.casa { --bg: #f8f3eb; --bg2: #fffcf7; --bg3: #f1eadf; --bd: #e8dfd1; --bd2: #d8cbb8; --tx: #2b2520; --tx2: #5e544a; --tx3: #6e6357; --acc: #a85d43; --acc-fg: #934f38; --pos: #436a49; --pos-soft: rgb(95 140 100 / 0.13); --warn: #8a5a14; --warn-soft: rgb(200 150 60 / 0.15);
-  font-family: 'Geist AC', system-ui, sans-serif; font-variant-numeric: tabular-nums; line-height: 1.35; }
-/* global headings are Archivo uppercase: the app keeps its own */
-.casa h3 { font-family: inherit; font-stretch: 100%; text-transform: none; letter-spacing: -0.01em; line-height: 1.3; font-size: 16px; font-weight: 600; }
-.casa p { max-width: none; }
-.casa svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.casa .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--tx3); }
 .casa .code { flex: none; display: grid; place-items: center; border: 1px solid var(--bd2); border-radius: 0.55em; width: 3.8em; height: 2.55em; font: 500 11px/1 ui-monospace, 'Martian Mono', monospace; color: var(--tx2); }
 
 /* wide: screen left, enlarged details right, one fixed height */
 .af-stage { --sh: clamp(520px, calc(100svh - 190px), 720px); position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(20px, 2.6vw, 40px); height: var(--sh); }
 .af-fig { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); min-height: 0; }
 .af-fig figcaption { text-transform: none; letter-spacing: 0.02em; }
-.af-screen { flex: 1; min-height: 0; overflow: hidden; container-type: inline-size; border-radius: var(--radius-card); background: var(--bg); color: var(--tx); }
 .af-phone, .af-ads { display: none; }
 
-/* desktop listing: 1 unit = 1/800 of the screen width */
-.pg { --u: 0.125cqw; display: flex; flex-direction: column; height: 100%; font-size: calc(13 * var(--u)); }
-.pg > * { flex: none; }
+/* desktop listing (shell: app.css) */
+.af-screen.scr { flex: 1; min-height: 0; aspect-ratio: auto; }
 .pg .code { font-size: calc(10 * var(--u)); width: calc(36 * var(--u)); height: calc(24 * var(--u)); }
-.pg-url { display: flex; justify-content: center; padding: calc(7 * var(--u)); background: var(--bg3); border-bottom: 1px solid var(--bd); }
-.pg-url span { padding: calc(2 * var(--u)) calc(90 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--bg2); font-size: calc(11 * var(--u)); color: var(--tx2); }
-.pg-nav { display: flex; align-items: center; gap: calc(20 * var(--u)); padding: calc(10 * var(--u)) calc(20 * var(--u)); border-bottom: 1px solid var(--bd); }
-.logo { display: flex; align-items: center; gap: calc(7 * var(--u)); margin-right: calc(10 * var(--u)); font-size: calc(15 * var(--u)); }
-.logo i { width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: calc(5 * var(--u)); background: radial-gradient(circle at 50% 66%, var(--bg2) 0 18%, transparent 20%), var(--acc); }
-.logo em { font-style: normal; color: var(--acc-fg); margin-left: calc(-7 * var(--u)); }
-.pg-lang { margin-left: auto; padding: calc(3 * var(--u)) calc(8 * var(--u)); border: 1px solid var(--bd2); border-radius: calc(6 * var(--u)); font-size: calc(11 * var(--u)); font-weight: 600; }
 .pg-crumbs { padding: calc(10 * var(--u)) calc(20 * var(--u)); font-size: calc(11.5 * var(--u)); color: var(--tx3); }
 .pg-crumbs b { font-weight: 500; color: var(--tx); }
 /* the photos take whatever height the listing leaves over */
@@ -127,7 +108,7 @@
 @media (max-width: 899px) {
   .af-stage { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); height: auto; }
   .af-fig { width: 100%; max-width: 380px; }
-  .af-screen { display: none; }
+  .af-screen.scr { display: none; }
   .af-phone { display: block; container-type: inline-size; overflow: hidden; border-radius: 30px; border: 6px solid var(--water-600); background: var(--bg); color: var(--tx); }
   .af-fig figcaption { text-align: center; }
   .af-details { container-type: normal; width: 100%; max-width: 480px; }
@@ -143,7 +124,6 @@
 }
 
 /* phone listing: 1 unit = 1/360 of the screen width */
-.ph { --u: calc(100cqw / 360); font-size: calc(15 * var(--u)); }
 .ph .m1, .ph .pg-metro small { font-size: 0.9em; }
 .ph-photo { position: relative; height: calc(210 * var(--u)); }
 .ph-photo img { width: 100%; height: 100%; object-fit: cover; }
