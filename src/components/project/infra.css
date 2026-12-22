@@ -12,7 +12,7 @@
   transform-style: preserve-3d; transform: translate3d(var(--cx), var(--cy), 0) scale(var(--z)) rotateX(var(--pitch)) rotateZ(var(--yaw));
 }
 .floor { position: absolute; inset: 0; background-color: var(--water-800); background-image: linear-gradient(var(--water-600) 1px, transparent 1px), linear-gradient(90deg, var(--water-600) 1px, transparent 1px); background-size: calc(50 * var(--u)) calc(50 * var(--u)); }
-.horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); }
+.p-infra .horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); }
 
 /* cables + outbound arcs on the floor */
 .cables { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -48,7 +48,7 @@
 .device[data-device=aneic-2] .face-front { background: linear-gradient(var(--water-900), var(--water-900)) 50% 0 / calc(34 * var(--u)) calc(4 * var(--u)) no-repeat, var(--water-600); }
 /* laptop keyboard deck on the top face */
 .device[data-device=aneic-2] .face-top { background: linear-gradient(var(--taupe-500), var(--taupe-500)) 50% 88% / calc(44 * var(--u)) calc(16 * var(--u)) no-repeat, repeating-linear-gradient(90deg, transparent 0 calc(10 * var(--u)), var(--taupe-300) 0 calc(11.5 * var(--u))) 50% 34% / 80% 50% no-repeat, linear-gradient(var(--taupe-500), var(--taupe-500)) 50% 34% / 80% 50% no-repeat, var(--taupe-300); }
-.tag { position: absolute; left: 50%; top: 50%; white-space: nowrap; color: var(--paper); font-size: 11px; padding: 2px 5px; background: rgb(20 26 34 / 0.82); --tz: 34; --ly: 0px; transform: translate3d(0, 0, calc((var(--h) + var(--tz)) * var(--u))) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--pitch) * -1)) translate(-50%, -100%) translateY(var(--ly)); transform-origin: 0 0; transition: opacity var(--dur-ui) var(--ease-tide); }
+.p-infra .tag { position: absolute; left: 50%; top: 50%; white-space: nowrap; color: var(--paper); font-size: 11px; padding: 2px 5px; background: rgb(20 26 34 / 0.82); --tz: 34; --ly: 0px; transform: translate3d(0, 0, calc((var(--h) + var(--tz)) * var(--u))) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--pitch) * -1)) translate(-50%, -100%) translateY(var(--ly)); transform-origin: 0 0; transition: opacity var(--dur-ui) var(--ease-tide); }
 .device[data-device=router] .tag { --tz: 64; }
 .device[data-device=aneic] .tag, .device[data-device=aneic-2] .tag { --tz: 112; }
 .stage[data-focus] .device:not(.is-focus) { --dim: 0.35; }
@@ -95,11 +95,11 @@
 /* panel */
 .panel { grid-column: 8 / 13; min-width: 0; }
 .chain { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: none; flex-wrap: wrap; gap: var(--space-1); }
-.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; white-space: nowrap; transition: border-color var(--dur-ui) var(--ease-tide), color var(--dur-ui) var(--ease-tide); }
-.chip[hidden] { display: none; }
+.p-infra .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; white-space: nowrap; transition: border-color var(--dur-ui) var(--ease-tide), color var(--dur-ui) var(--ease-tide); }
+.p-infra .chip[hidden] { display: none; }
 .ov { margin: 0 0 var(--space-3); }
-.chip:hover { border-color: var(--accent); }
-.chip[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.p-infra .chip:hover { border-color: var(--accent); }
+.p-infra .chip[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 .dev { margin-bottom: var(--space-4); }
 .dev-name { font-size: var(--fs-md); margin: 0 0 var(--space-2); }
 .lyr { padding-block: var(--space-2); border-top: 1px solid var(--line); }
@@ -110,8 +110,8 @@
 .groups { margin: var(--space-2) 0 0; }
 .groups div { display: grid; gap: 2px; padding-block: 6px; }
 .groups dd { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.45; }
-.more { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.more:hover { color: var(--accent); }
+.p-infra .more { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.p-infra .more:hover { color: var(--accent); }
 .stepper, .flow-btns { display: none; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
 .flows dl { margin: var(--space-2) 0 0; }
 .flows dl div { padding-block: var(--space-1); border-top: 1px solid var(--line); }
@@ -133,8 +133,8 @@
   .world { --yaw: -40deg; --pitch: 52deg; --z: 0.94; --ocx: 7.75; --ocy: 4.79; }
   .panel { grid-column: 1 / -1; }
   .cap { top: 10px; bottom: auto; right: 42%; }
-  .more { display: inline-flex; align-items: center; min-height: 44px; }
+  .p-infra .more { display: inline-flex; align-items: center; min-height: 44px; }
   .flows .more { padding-block: 12px; }
 }
 /* base.css forces 0.15s transitions on everything in reduced motion; the 3D scene must not lag (the camera is measured), so it switches instantly */
-@media (prefers-reduced-motion: reduce) { .world, .world *, .cap, .chip { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .world, .world *, .cap, .p-infra .chip { transition: none !important; } }
