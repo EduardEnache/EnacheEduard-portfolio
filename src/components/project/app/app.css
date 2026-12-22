@@ -13,7 +13,7 @@
 
 /* ---------- frames ---------- */
 .sc { position: relative; padding-block: clamp(64px, 9vw, 140px) 0; background: var(--ground); }
-.sc-head h2 { font-size: clamp(30px, 3.6vw, 56px); text-wrap: balance; }
+.sc-head h2 { font-size: clamp(min(30px, 7.6vw), 3.6vw, 56px); text-wrap: balance; }
 .sc-head p { margin-top: var(--space-2); max-width: 68ch; color: var(--muted); line-height: 1.4; text-wrap: balance; }
 .sc figcaption { text-transform: none; letter-spacing: 0.02em; }
 .sc figure { margin: 0; }
@@ -182,7 +182,10 @@
 .pn .ac-tabs span { padding-inline: 0.5em; }
 .pn .se-chips { flex: none; font-size: 0.88em; }
 .pn-pad .ac-card { flex: none; }
+.pn .ac-tablewrap { font-size: max(12px, 0.84em); }
 .pn .ac-tablewrap + .ac-tablewrap { margin-top: 0.4em; }
+.pn .ac-table { padding-inline: 0.6em; }
+.pn .ac-tr { gap: 0.4em; }
 .pn-fab { position: absolute; left: 50%; bottom: calc(14 * var(--u)); translate: -50% 0; box-shadow: 0 8px 20px rgb(0 0 0 / 0.25); }
 .pn .mp { position: absolute; left: 0; top: 50%; width: 100%; transform: translateY(-50%); font-size: calc(12 * var(--u)); }
 
@@ -282,7 +285,7 @@
 .f-prices-body { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 64px); margin-top: var(--space-4); align-items: center; }
 .f-prices .scr { aspect-ratio: 800 / 780; box-shadow: 0 30px 70px rgb(0 0 0 / 0.4); }
 .pz { display: flex; flex-direction: column; gap: var(--space-3); }
-.pz-big { font: 800 clamp(48px, 6vw, 92px)/0.95 var(--font-display); font-stretch: 112%; letter-spacing: -0.03em; white-space: nowrap; }
+.pz-big { font: 800 clamp(42px, 6vw, 92px)/0.95 var(--font-display); font-stretch: 112%; letter-spacing: -0.03em; white-space: nowrap; }
 .pz-big + p { color: var(--muted); }
 .pz h3 { font: 400 var(--fs-xs)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
 .pz li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 4.6em; gap: 12px; align-items: center; padding-block: 5px; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -358,7 +361,12 @@
   .f-prices .sc-head { text-align: left; }
   .f-prices .sc-head p { margin-left: 0; }
   .f-prices .pframe { align-self: center; order: -1; }
-  .ds { grid-template-columns: 1fr; gap: var(--space-3); padding: 20px; font-size: 13px; }
+  /* detail text never under 12px on a phone */
+  .sc .pn-top span, .sc .pn-tabs, .sc .ac-new, .sc .ac-line, .sc .ac-code, .sc .se-chips, .sc .pn .ac-tabs { font-size: max(12px, 0.86em); }
+  .sc .se-chips .ac-pill { font-size: inherit; }
+  .sc .pn .ac-tabs { gap: 0; }
+  .sc .pn .ac-tabs span { padding-inline: 0.3em; }
+  .ds { grid-template-columns: 1fr; gap: var(--space-3); padding: 20px; font-size: 14px; }
   .ds-colors ul { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .ds-colors li { grid-template-columns: 2em 1fr; }
   .ds-colors i { grid-row: auto; width: 2em; height: 2em; }

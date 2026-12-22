@@ -139,3 +139,8 @@
 .ph-bar small { display: block; overflow: hidden; font-size: 0.86em; color: var(--tx2); white-space: nowrap; text-overflow: ellipsis; }
 .ph-bar > span { display: flex; align-items: center; gap: calc(7 * var(--u)); height: calc(44 * var(--u)); padding-inline: calc(11 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--acc); color: #fff; font-size: 0.92em; font-weight: 600; white-space: nowrap; }
 .ph-bar svg { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+/* detail text never under 12px on a phone */
+@media (max-width: 899px) {
+  .ph { font-size: max(13.6px, 15 * var(--u)); }
+  .ph .af-chip, .ph .m1, .ph .pg-metro small, .ph .ph-bar small, .ph .ph-bar > span { font-size: max(12px, 0.88em); }
+}
