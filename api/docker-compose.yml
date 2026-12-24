@@ -30,7 +30,8 @@ services:
     networks: [prom, casata, minecraft, web]
 
   web:
-    image: nginxinc/nginx-unprivileged:1.30-alpine
+    image: nginx:1.30-alpine # official image: the unprivileged variant stopped getting 1.30 fixes in October 2026
+    user: "101:101" # its nginx user
     container_name: portfolio-web
     restart: unless-stopped
     depends_on: { api: { condition: service_healthy } }
@@ -43,7 +44,7 @@ services:
     environment:
       CF_IP: ${CF_IP:?set CF_IP in .env}
       NGINX_ENVSUBST_OUTPUT_DIR: /tmp
-    tmpfs: [/tmp]
+    tmpfs: ["/tmp", "/run:uid=101,gid=101", "/var/cache/nginx:uid=101,gid=101"]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -63,7 +64,7 @@ services:
   # Cloudflare Tunnel: eduardenache.ro + www -> http://web:8080 (hostnames are set in the Cloudflare Zero Trust dashboard).
   # Outbound-only, no ports. Fixed address so nginx trusts CF-Connecting-IP from this peer only.
   cloudflared:
-    image: cloudflare/cloudflared:2026.10.0
+    image: cloudflare/cloudflared:2026.12.2
     container_name: portfolio-cloudflared
     profiles: ["tunnel"] # enabled by scripts/cutover.sh (COMPOSE_PROFILES=tunnel in api/.env)
     restart: unless-stopped

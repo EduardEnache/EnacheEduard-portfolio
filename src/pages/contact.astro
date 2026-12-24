@@ -46,6 +46,7 @@ const fields = [
         <input type="hidden" name="_captcha" value="false" />
         <input type="hidden" name="_next" value={next} />
       </fieldset>
+      {endpoint && <p class="fine">Messages are delivered by FormSubmit, an outside service that processes your name, email and text.</p>}
       {endpoint ? (
         <div class="actions" style="--i:3">
           <button class="btn btn-primary" type="submit">Send</button>
@@ -86,6 +87,7 @@ const fields = [
   input, textarea { width: 100%; min-height: 48px; padding: 8px 0; background: transparent; border: 0; border-radius: 0; outline: none; font-size: var(--fs-md); }
   textarea { resize: vertical; min-height: 140px; line-height: 1.4; }
   .err { min-height: 0; margin: 0; font-size: var(--fs-sm); color: var(--accent-text); }
+  .fine { margin-top: var(--space-2); max-width: 48ch; font-size: var(--fs-sm); color: var(--muted); }
   .hp { position: absolute; left: -9999px; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
   button { cursor: pointer; }
