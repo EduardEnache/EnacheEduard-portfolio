@@ -15,6 +15,7 @@ body:has(.hero) .site-header a:hover { color: var(--accent); }
   overflow: clip; isolation: isolate;
 }
 .hero .water { position: absolute; inset: var(--hz) 0 0 0; background: var(--hero-water); }
+.hero .shimmer { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; } /* low-res canvas, smoothly upscaled */
 
 .portrait {
   position: absolute; right: -5vw; top: calc(var(--hz) - var(--ph) * var(--portrait-horizon));

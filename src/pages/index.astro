@@ -42,8 +42,12 @@ const facts = [
 </Base>
 
 <script>
-  import { later } from '../scripts/idle';
+  import { later, DESKTOP_MOTION } from '../scripts/idle';
   later(() => import('../scripts/scenes/fan'));
+  const desk = matchMedia(DESKTOP_MOTION);
+  const shimmer = () => later(() => import('../scripts/scenes/shimmer'));
+  if (desk.matches) shimmer();
+  else desk.addEventListener('change', shimmer, { once: true });
 </script>
 
 <style>
